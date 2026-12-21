@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       reporteCount.textContent = `${data.productos.length} producto(s) con menos de ${limite} en ${nombreUbicacion}`;
-      
+
       // Renderizar gráficas con animation: false para captura inmediata
       actualizarGraficasStock(data.productos, nombreUbicacion);
 
@@ -194,9 +194,9 @@ document.addEventListener('DOMContentLoaded', () => {
     actualizarImagenImpresion(graficaProductos);
 
     const porCategoria = {};
-    productos.forEach(p => { 
+    productos.forEach(p => {
       const c = p.categoria || 'Sin categoría';
-      porCategoria[c] = (porCategoria[c] || 0) + 1; 
+      porCategoria[c] = (porCategoria[c] || 0) + 1;
     });
     const cats = Object.keys(porCategoria);
 

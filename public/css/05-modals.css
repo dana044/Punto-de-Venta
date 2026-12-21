@@ -87,6 +87,7 @@
   font-weight: 600;
   cursor: pointer;
 }
+
 .btn-chip:hover {
   background-color: #E2E8F0;
 }
@@ -130,7 +131,8 @@
   border-collapse: collapse;
 }
 
-.ticket-table th, .ticket-table td {
+.ticket-table th,
+.ticket-table td {
   padding: 0.2rem 0;
   font-size: 0.8rem;
 }
@@ -164,8 +166,14 @@
   background-color: #FAFAFA;
 }
 
-.alert-card--warning { border-left-color: var(--color-warning); }
-.alert-card--danger  { border-left-color: var(--color-danger); }
+.alert-card--warning {
+  border-left-color: var(--color-warning);
+}
+
+.alert-card--danger {
+  border-left-color: var(--color-danger);
+}
+
 /* FICHA DE REGISTRO EN MODAL */
 .stepped-card {
   max-width: 560px;
@@ -173,6 +181,7 @@
   max-height: 90vh;
   overflow-y: auto;
 }
+
 .stepped-card__header {
   display: flex;
   align-items: flex-start;
@@ -180,9 +189,21 @@
   padding: 1.5rem;
   border-bottom: 1px solid var(--border-color);
 }
-.stepped-card__header strong { font-size: 1.05rem; color: var(--text-main); }
-.stepped-card__section { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); }
-.stepped-card__section:last-of-type { border-bottom: none; }
+
+.stepped-card__header strong {
+  font-size: 1.05rem;
+  color: var(--text-main);
+}
+
+.stepped-card__section {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.stepped-card__section:last-of-type {
+  border-bottom: none;
+}
+
 .stepped-card__footer {
   display: flex;
   justify-content: flex-end;
@@ -191,7 +212,11 @@
   background-color: #FAFAFA;
 }
 
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
 
 .btn-close-modal {
   background: none;
@@ -204,4 +229,8 @@
   border-radius: var(--radius-sm);
   transition: background-color 0.2s, color 0.2s;
 }
-.btn-close-modal:hover { background-color: #F1F5F9; color: var(--text-main); }
+
+.btn-close-modal:hover {
+  background-color: #F1F5F9;
+  color: var(--text-main);
+}

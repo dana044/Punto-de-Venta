@@ -144,8 +144,8 @@ const actualizarEstadoPedido = async (req, res) => {
       return res.status(404).json({ mensaje: `No se encontró el pedido con folio ${folio}.` });
     }
 
-    return res.status(200).json({ 
-      mensaje: `El estado del pedido ${folio} se actualizó correctamente a '${estado}'.` 
+    return res.status(200).json({
+      mensaje: `El estado del pedido ${folio} se actualizó correctamente a '${estado}'.`
     });
   } catch (error) {
     console.error(`Error al actualizar el estado del pedido ${req.params.folio}:`, error);

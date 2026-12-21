@@ -8,24 +8,24 @@ const SaleModel = require('../models/sale.model.js');
 const { getAllUsers } = require('../models/user.model.js');
 
 const abrirVenta = async (req, res) => {
-    try {
-        const cajeroId = req.body.cajero_id || 1; 
+  try {
+    const cajeroId = req.body.cajero_id || 1;
 
-        if (!cajeroId) {
-            return res.status(400).json({ success: false, message: 'Se requiere el ID del cajero para abrir la venta.' });
-        }
-
-        const nuevaVenta = await SaleModel.createSale(cajeroId);
-
-        return res.status(201).json({
-            success: true,
-            message: 'Venta abierta exitosamente.',
-            data: nuevaVenta
-        });
-    } catch (error) {
-        console.error('[Error Log - ERROR EN APERTURA DE VENTA]:', error);
-        return res.status(500).json({ success: false, message: 'Error interno al generar el folio de venta.' });
+    if (!cajeroId) {
+      return res.status(400).json({ success: false, message: 'Se requiere el ID del cajero para abrir la venta.' });
     }
+
+    const nuevaVenta = await SaleModel.createSale(cajeroId);
+
+    return res.status(201).json({
+      success: true,
+      message: 'Venta abierta exitosamente.',
+      data: nuevaVenta
+    });
+  } catch (error) {
+    console.error('[Error Log - ERROR EN APERTURA DE VENTA]:', error);
+    return res.status(500).json({ success: false, message: 'Error interno al generar el folio de venta.' });
+  }
 };
 
 const obtenerSiguienteFolio = async (req, res) => {
@@ -284,8 +284,8 @@ const aprobarCancelacionVenta = async (req, res) => {
       return res.status(400).json({ mensaje: 'No se pudo cancelar la venta. Verifica que no haya sido cancelada previamente.' });
     }
 
-    return res.status(200).json({ 
-      mensaje: `Venta cancelada exitosamente por ${administrador.nombreCompleto}. La mercancía regresó al stock.` 
+    return res.status(200).json({
+      mensaje: `Venta cancelada exitosamente por ${administrador.nombreCompleto}. La mercancía regresó al stock.`
     });
   } catch (error) {
     console.error('[Error Log - ERROR APROBAR CANCELACION]:', error);

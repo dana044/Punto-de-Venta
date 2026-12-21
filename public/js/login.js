@@ -11,7 +11,7 @@ const RUTA_INICIO_SESION = "/api/auth/login";
 
 document.addEventListener("DOMContentLoaded", () => {
   const formulario = document.getElementById("loginForm");
-  const entradaCorreo = document.getElementById("correo"); 
+  const entradaCorreo = document.getElementById("correo");
   const entradaContrasena = document.getElementById("password");
   const botonMostrarContrasena = document.getElementById("togglePassword");
   const botonEnviar = document.getElementById("submitBtn");

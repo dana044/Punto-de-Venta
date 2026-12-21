@@ -52,8 +52,15 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .reporte-documento {
@@ -154,7 +161,11 @@
         color: #000 !important;
       }
 
-      .sidebar, .page-header, .table-card__toolbar, .reportes-tabs-header, .no-print {
+      .sidebar,
+      .page-header,
+      .table-card__toolbar,
+      .reportes-tabs-header,
+      .no-print {
         display: none !important;
       }
 
@@ -246,7 +257,8 @@
         display: table-row !important;
       }
 
-      .data-table th, .data-table td {
+      .data-table th,
+      .data-table td {
         display: table-cell !important;
         border: 1px solid #94A3B8 !important;
         padding: 3px 5px !important;
@@ -260,7 +272,7 @@
   <div class="app-container">
     <aside class="sidebar">
       <div class="sidebar__brand">La Number One</div>
-      
+
       <div class="sidebar__user-profile">
         <img id="userAvatarImg" src="/img/avatars/admin.png" alt="Avatar" class="sidebar__avatar" />
         <div class="sidebar__user-info">
@@ -276,7 +288,8 @@
         <li id="menuRecepcion" hidden><a href="/recepcion" class="sidebar__link">Recepción / Pedidos</a></li>
         <li id="menuProveedores" hidden><a href="/proveedores" class="sidebar__link">Proveedores</a></li>
         <li id="menuReportes" hidden><a href="/reportes" class="sidebar__link sidebar__link--active">Reportes</a></li>
-        <li id="menuHistorialVentas" hidden><a href="/historial-ventas" class="sidebar__link">Historial de Ventas</a></li>
+        <li id="menuHistorialVentas" hidden><a href="/historial-ventas" class="sidebar__link">Historial de Ventas</a>
+        </li>
         <li><a href="#" id="btnLogout" class="sidebar__link">Cerrar Sesión</a></li>
       </ul>
     </aside>
@@ -290,10 +303,13 @@
       </div>
 
       <nav class="reportes-tabs-header no-print" id="contenedorSubtabs">
-        <button type="button" class="reporte-tab-btn active" data-panel="panelStock" id="tabBtnStock">Stock Bajo</button>
-        <button type="button" class="reporte-tab-btn" data-panel="panelVentasMensual" id="tabBtnVentasMensual">Ventas Mensuales</button>
+        <button type="button" class="reporte-tab-btn active" data-panel="panelStock" id="tabBtnStock">Stock
+          Bajo</button>
+        <button type="button" class="reporte-tab-btn" data-panel="panelVentasMensual" id="tabBtnVentasMensual">Ventas
+          Mensuales</button>
         <button type="button" class="reporte-tab-btn" data-panel="panelDiario" id="tabBtnDiario">Ventas del Día</button>
-        <button type="button" class="reporte-tab-btn" data-panel="panelPresentacion" id="tabBtnPresentacion">Por Presentación</button>
+        <button type="button" class="reporte-tab-btn" data-panel="panelPresentacion" id="tabBtnPresentacion">Por
+          Presentación</button>
       </nav>
 
       <!-- 1. STOCK BAJO -->
@@ -377,18 +393,25 @@
               <div class="form-group" style="margin: 0;">
                 <label class="form-label" for="selectMes">Mes</label>
                 <select id="selectMes" class="form-select">
-                  <option value="1">Enero</option><option value="2">Febrero</option>
-                  <option value="3">Marzo</option><option value="4">Abril</option>
-                  <option value="5">Mayo</option><option value="6">Junio</option>
-                  <option value="7">Julio</option><option value="8">Agosto</option>
-                  <option value="9">Septiembre</option><option value="10" selected>Octubre</option>
-                  <option value="11">Noviembre</option><option value="12">Diciembre</option>
+                  <option value="1">Enero</option>
+                  <option value="2">Febrero</option>
+                  <option value="3">Marzo</option>
+                  <option value="4">Abril</option>
+                  <option value="5">Mayo</option>
+                  <option value="6">Junio</option>
+                  <option value="7">Julio</option>
+                  <option value="8">Agosto</option>
+                  <option value="9">Septiembre</option>
+                  <option value="10" selected>Octubre</option>
+                  <option value="11">Noviembre</option>
+                  <option value="12">Diciembre</option>
                 </select>
               </div>
 
               <div class="form-group" style="margin: 0;">
                 <label class="form-label" for="inputAnio">Año</label>
-                <input type="number" id="inputAnio" class="form-input" value="2026" min="2024" max="2035" style="width: 100px;" required />
+                <input type="number" id="inputAnio" class="form-input" value="2026" min="2024" max="2035"
+                  style="width: 100px;" required />
               </div>
 
               <button type="submit" class="btn btn--primary" id="btnGenerar">Generar Informe</button>
@@ -541,24 +564,33 @@
               <span class="table-card__count" id="presentacionCount">&nbsp;</span>
             </div>
 
-            <form id="formReportePresentacion" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+            <form id="formReportePresentacion"
+              style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
               <div class="form-group" style="margin: 0;">
                 <label class="form-label" for="selectMesPresentacion">Mes</label>
                 <select id="selectMesPresentacion" class="form-select">
-                  <option value="1">Enero</option><option value="2">Febrero</option>
-                  <option value="3">Marzo</option><option value="4">Abril</option>
-                  <option value="5">Mayo</option><option value="6">Junio</option>
-                  <option value="7">Julio</option><option value="8">Agosto</option>
-                  <option value="9">Septiembre</option><option value="10" selected>Octubre</option>
-                  <option value="11">Noviembre</option><option value="12">Diciembre</option>
+                  <option value="1">Enero</option>
+                  <option value="2">Febrero</option>
+                  <option value="3">Marzo</option>
+                  <option value="4">Abril</option>
+                  <option value="5">Mayo</option>
+                  <option value="6">Junio</option>
+                  <option value="7">Julio</option>
+                  <option value="8">Agosto</option>
+                  <option value="9">Septiembre</option>
+                  <option value="10" selected>Octubre</option>
+                  <option value="11">Noviembre</option>
+                  <option value="12">Diciembre</option>
                 </select>
               </div>
               <div class="form-group" style="margin: 0;">
                 <label class="form-label" for="inputAnioPresentacion">Año</label>
-                <input type="number" id="inputAnioPresentacion" class="form-input" value="2026" min="2024" max="2035" style="width: 100px;" required />
+                <input type="number" id="inputAnioPresentacion" class="form-input" value="2026" min="2024" max="2035"
+                  style="width: 100px;" required />
               </div>
               <button type="submit" class="btn btn--primary" id="btnGenerarPresentacion">Generar Reporte</button>
-              <button type="button" class="btn btn--secondary" id="btnImprimirPresentacion" hidden>Imprimir Reporte</button>
+              <button type="button" class="btn btn--secondary" id="btnImprimirPresentacion" hidden>Imprimir
+                Reporte</button>
             </form>
           </div>
           <div id="alertaPresentacion" class="alert" hidden style="margin: 1rem 1.5rem 0;"></div>

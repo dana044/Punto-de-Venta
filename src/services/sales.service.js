@@ -140,7 +140,7 @@ const registrarVenta = async (items, usuarioId, metodoPago, montoRecibido, numAu
 
     const folio = SaleModel.formatearFolio(ventaId);
     const folioFacturacion = generarFolioFacturacion();
-    await connection.execute('UPDATE ventas SET folio = ?, folio_facturacion = ? WHERE id = ?', [folio, folioFacturacion,ventaId]);
+    await connection.execute('UPDATE ventas SET folio = ?, folio_facturacion = ? WHERE id = ?', [folio, folioFacturacion, ventaId]);
 
     for (const item of ventaData.items) {
       const [filas] = await connection.execute(

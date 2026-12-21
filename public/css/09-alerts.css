@@ -48,7 +48,7 @@
 
 .alertas-banner__lista {
   max-height: 120px;
-  overflow-y: auto; 
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -58,6 +58,7 @@
 .alertas-banner__lista::-webkit-scrollbar {
   width: 6px;
 }
+
 .alertas-banner__lista::-webkit-scrollbar-thumb {
   background-color: rgba(0, 0, 0, 0.2);
   border-radius: 4px;

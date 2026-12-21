@@ -33,7 +33,7 @@ const listarAlertasCaducidad = async (req, res) => {
     return res.status(500).json({ mensaje: 'Error interno al obtener las alertas de caducidad.' });
   }
 };
- 
+
 module.exports = {
   listarAlertas,
   listarAlertasCaducidad

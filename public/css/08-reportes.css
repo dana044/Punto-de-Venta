@@ -6,6 +6,7 @@
 
 /* ---------- Pantalla ---------- */
 @media screen {
+
   /* El encabezado de impresion solo se ve al imprimir */
   .print-only {
     display: none !important;
@@ -67,9 +68,17 @@
     width: 100% !important;
   }
 
-  .print-header { order: 0; }
-  #seccionGraficas { order: 1; }
-  .table-section { order: 2; }
+  .print-header {
+    order: 0;
+  }
+
+  #seccionGraficas {
+    order: 1;
+  }
+
+  .table-section {
+    order: 2;
+  }
 
   .print-header {
     display: flex;

@@ -7,7 +7,7 @@
  */
 const db = require('../config/db');
 
-class SaleModel {    
+class SaleModel {
     static async createSale(cajeroId) {
         const connection = await db.getConnection();
         try {

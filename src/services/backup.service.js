@@ -54,7 +54,7 @@ const iniciarRespaldosAutomaticos = () => {
     console.log('Iniciando tarea programada: Respaldo de base de datos...');
     generarRespaldo();
   });
-  
+
   console.log('Servicio de respaldos automáticos configurado (Ejecución diaria a las 02:00 AM).');
 };
 

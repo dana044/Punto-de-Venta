@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Estado normalizado (evita errores si la API devuelve 1/0 en lugar de true/false)
       const activo = esEmpleadoActivo(emp);
       const opacityStyle = activo ? '' : 'opacity: 0.6;';
- 
+
       tr.innerHTML = `
         <td style="${opacityStyle}">
           <strong>${emp.nombreCompleto}</strong>
@@ -242,14 +242,14 @@ document.addEventListener('DOMContentLoaded', () => {
     preAlerta.textContent = mensaje;
     preAlerta.hidden = false;
   }
- 
+
   /** Oculta y limpia la advertencia previa al guardado. */
   function ocultarPreAlerta() {
     if (!preAlerta) return;
     preAlerta.hidden = true;
     preAlerta.textContent = '';
   }
- 
+
   /**
    * Valida en vivo, contra la lista de empleados ya cargada (sin llamar al
    * servidor), que el correo no esté en uso con el mismo rol, y que las
@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const idActual = document.getElementById('empleadoId').value;
     const correo = correoInput.value.trim();
     const role = roleSelect.value;
- 
+
     const correoDuplicado = listaEmpleadosGlobal.some(
       (e) => e.correo === correo && e.role === role && String(e.id) !== String(idActual)
     );
@@ -268,15 +268,15 @@ document.addEventListener('DOMContentLoaded', () => {
       mostrarPreAlerta('Ese correo ya está en uso con ese rol. Usa un correo diferente.');
       return;
     }
- 
+
     if (passwordInput.value && confirmarPasswordInput.value && passwordInput.value !== confirmarPasswordInput.value) {
       mostrarPreAlerta('Las contraseñas deben ser iguales.');
       return;
     }
- 
+
     ocultarPreAlerta();
   }
- 
+
   [correoInput, roleSelect, passwordInput, confirmarPasswordInput].forEach((el) => {
     el?.addEventListener('input', validarEnVivo);
     el?.addEventListener('blur', validarEnVivo);
@@ -307,7 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } else if (!modoEdicion && password !== confirmarPassword) {
       mostrarAlerta('Las contrasenas no coinciden.', 'error');
-      return;      
+      return;
     }
     if (!modoEdicion && !password) {
       mostrarAlerta('Falta la contraseña. El administrador debe asignarle una al nuevo empleado.', 'error');
@@ -434,16 +434,16 @@ document.addEventListener('DOMContentLoaded', () => {
         console.log('Clic en Editar detectado. ID:', id); // Rastreador
         const emp = listaEmpleadosGlobal.find((u) => u.id == id);
         if (emp) prepararFormularioEdicion(emp);
-      } 
-      
+      }
+
       else if (btnEstado) {
         e.preventDefault();
         const id = btnEstado.getAttribute('data-id');
         const activoActual = btnEstado.getAttribute('data-activo') === 'true';
         console.log('Clic en Estado detectado. ID:', id, 'Activo:', activoActual); // Rastreador
         await cambiarEstadoEmpleado(id, !activoActual);
-      } 
-      
+      }
+
       else if (btnEliminar) {
         e.preventDefault();
         const id = btnEliminar.getAttribute('data-id');

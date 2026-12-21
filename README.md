@@ -91,7 +91,7 @@ npm install
 2. Crea un archivo `.env` en la raíz con tus credenciales locales:
 
 ```env
-PORT=3000
+PORT=3020
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=tu_usuario
@@ -105,7 +105,7 @@ DB_NAME=punto_de_venta
 npm start
 ```
 
-4. Abre http://localhost:3000 en el navegador.
+4. Abre http://localhost:3020 en el navegador.
 
 > El archivo `.env` contiene credenciales y **no debe subirse al repositorio**; agrégalo a `.gitignore`.
 

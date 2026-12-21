@@ -19,7 +19,7 @@ const registrarLote = async (req, res) => {
     if (cantidad < 0) {
       return res.status(400).json({ mensaje: 'La cantidad debe ser positiva.' });
     }
-    
+
     await loteModel.crearLote({ productoId: id, cantidad, fechaCaducidad, estado: 'pendiente' });
     return res.status(201).json({ mensaje: 'Lote recibido y en pendiente de registro.' });
   } catch (error) {

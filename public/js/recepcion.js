@@ -124,14 +124,14 @@ document.addEventListener('DOMContentLoaded', () => {
         let estadoLegible = pedido.estado.toUpperCase();
 
         if (pedido.estado === 'pendiente') {
-            badgeColorClass = 'badge--secondary'; // Gris
+          badgeColorClass = 'badge--secondary'; // Gris
         } else if (pedido.estado === 'en_transito') {
-            badgeColorClass = 'badge--success';   // Verde
-            estadoLegible = 'EN TRÁNSITO';        // Ajuste de texto sin el guion bajo
+          badgeColorClass = 'badge--success';   // Verde
+          estadoLegible = 'EN TRÁNSITO';        // Ajuste de texto sin el guion bajo
         } else if (pedido.estado === 'incompleto') {
-            badgeColorClass = 'badge--warning';   // Naranja/Amarillo
+          badgeColorClass = 'badge--warning';   // Naranja/Amarillo
         } else if (pedido.estado === 'cancelado') {
-            badgeColorClass = 'badge--danger';    // Rojo
+          badgeColorClass = 'badge--danger';    // Rojo
         }
         card.innerHTML = `
           <div class="pedido-card__header">
@@ -164,13 +164,13 @@ document.addEventListener('DOMContentLoaded', () => {
         select.addEventListener('change', async (e) => {
           const nuevoEstado = e.target.value;
           const folio = e.target.dataset.folio;
-          
+
           if (!nuevoEstado) return;
 
           if (confirm(`¿Confirmas el cambio del pedido ${folio} al estado '${nuevoEstado}'?`)) {
-              await actualizarEstadoPedido(folio, nuevoEstado);
+            await actualizarEstadoPedido(folio, nuevoEstado);
           } else {
-              e.target.value = ''; // Reset visual si el usuario cancela
+            e.target.value = ''; // Reset visual si el usuario cancela
           }
         });
       });
@@ -192,9 +192,9 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         body: JSON.stringify({ estado })
       });
-      
+
       const data = await res.json();
-      
+
       if (res.ok) {
         mostrarAlerta(data.mensaje, 'success');
         cargarPedidosPendientes(); // Recarga la lista entera para actualizar las etiquetas (badges)
@@ -547,32 +547,32 @@ document.addEventListener('DOMContentLoaded', () => {
   /**
  * Asigna el avatar, nombre y rol del usuario activo en el sidebar.
  */
-function cargarPerfilUsuario() {
-  const rol = localStorage.getItem('userRole') || 'cajero';
-  const nombre = localStorage.getItem('userName') || 'Usuario';
+  function cargarPerfilUsuario() {
+    const rol = localStorage.getItem('userRole') || 'cajero';
+    const nombre = localStorage.getItem('userName') || 'Usuario';
 
-  const avatarImg = document.getElementById('userAvatarImg');
-  const displayName = document.getElementById('userDisplayName');
-  const displayRole = document.getElementById('userDisplayRole');
+    const avatarImg = document.getElementById('userAvatarImg');
+    const displayName = document.getElementById('userDisplayName');
+    const displayRole = document.getElementById('userDisplayRole');
 
-  // Mapeo directo de imagen según el rol autenticado
-  const mapaAvatares = {
-    administrador: '/img/avatars/admin.png',
-    almacenista: '/img/avatars/almacen.png',
-    cajero: '/img/avatars/cajero.png'
-  };
+    // Mapeo directo de imagen según el rol autenticado
+    const mapaAvatares = {
+      administrador: '/img/avatars/admin.png',
+      almacenista: '/img/avatars/almacen.png',
+      cajero: '/img/avatars/cajero.png'
+    };
 
-  if (avatarImg) {
-    avatarImg.src = mapaAvatares[rol] || '/img/avatars/cajero.png';
+    if (avatarImg) {
+      avatarImg.src = mapaAvatares[rol] || '/img/avatars/cajero.png';
+    }
+    if (displayName) {
+      displayName.textContent = nombre;
+    }
+    if (displayRole) {
+      displayRole.textContent = rol;
+    }
   }
-  if (displayName) {
-    displayName.textContent = nombre;
-  }
-  if (displayRole) {
-    displayRole.textContent = rol;
-  }
-}
 
-// Invocación dentro del DOMContentLoaded:
-cargarPerfilUsuario();
+  // Invocación dentro del DOMContentLoaded:
+  cargarPerfilUsuario();
 });

@@ -8,7 +8,7 @@ const db = require('./src/config/db');
  */
 const { iniciarRespaldosAutomaticos, generarRespaldo } = require('./src/services/backup.service');
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3020;
 
 // Probamos la conexión a MySQL antes de levantar el servidor.
 // Si la base de datos no responde, es mejor enterarnos aquí y no
@@ -29,7 +29,7 @@ db.query('SELECT 1')
              * Esto asegura que la tarea de volcado de la base de datos quede programada
              * permanentemente mientras la aplicación esté en funcionamiento.
              */
-            iniciarRespaldosAutomaticos();            
+            iniciarRespaldosAutomaticos();
         });
     })
     .catch((err) => {

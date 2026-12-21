@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const panelAlertas = document.getElementById('panelAlertasStock');
   const panelAlertasCaducidad = document.getElementById('panelAlertasCaducidad');
 
-  if (!panelAlertas) return; 
+  if (!panelAlertas) return;
 
   const userRole = localStorage.getItem('userRole');
 
@@ -64,16 +64,16 @@ document.addEventListener('DOMContentLoaded', () => {
    */
   async function cargarAlertasCaducidad() {
     if (!panelAlertasCaducidad) return; // Esta pantalla no tiene el panel, no hacemos nada.
- 
+
     try {
       const res = await fetch('/api/alerts/caducidad', { headers: { 'x-user-role': userRole } });
       const data = await res.json();
- 
+
       if (!res.ok || !data.alertas || data.alertas.length === 0) {
         panelAlertasCaducidad.innerHTML = '';
         return;
       }
- 
+
       panelAlertasCaducidad.innerHTML = `
         <div class="alertas-banner">
           <div class="alertas-banner__header">

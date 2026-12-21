@@ -22,16 +22,19 @@
       margin-bottom: 1rem;
       font-weight: 600;
     }
+
     .alert--error {
       background-color: #FEE2E2;
       color: var(--color-danger);
       border: 1px solid var(--color-danger);
     }
+
     .alert--success {
       background-color: #E6F0EF;
       color: var(--color-primary);
       border: 1px solid var(--color-primary);
     }
+
     .carrito-toolbar {
       display: flex;
       gap: 0.75rem;
@@ -39,6 +42,7 @@
       margin-bottom: 1.5rem;
       flex-wrap: wrap;
     }
+
     .carrito-toolbar .form-group {
       margin-bottom: 0;
       min-width: 160px;
@@ -52,18 +56,21 @@
     .catalogo-panel {
       margin-bottom: 1.5rem;
     }
+
     .catalogo-header {
       display: flex;
       align-items: center;
       gap: 0.75rem;
       margin-bottom: 0.5rem;
     }
+
     .catalogo-titulo {
       font-size: 0.85rem;
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
     }
+
     .catalogo-scroll {
       max-height: 280px;
       overflow-y: auto;
@@ -72,11 +79,13 @@
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
     }
+
     .catalogo-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 0.75rem;
     }
+
     .catalogo-card {
       display: flex;
       flex-direction: column;
@@ -94,17 +103,31 @@
       color: var(--text-main);
       transition: all 0.2s;
     }
+
     .catalogo-card:hover:not(:disabled) {
       border-color: var(--color-primary);
       background-color: rgba(5, 86, 81, 0.05);
     }
+
     .catalogo-card:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
-    .catalogo-card__icono { font-size: 1.6rem; }
-    .catalogo-card__nombre { font-size: 0.85rem; font-weight: 600; }
-    .catalogo-card__detalle { font-size: 0.75rem; color: var(--text-muted); }
+
+    .catalogo-card__icono {
+      font-size: 1.6rem;
+    }
+
+    .catalogo-card__nombre {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .catalogo-card__detalle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
     .catalogo-vacio {
       grid-column: 1 / -1;
       text-align: center;
@@ -113,7 +136,11 @@
     }
 
     /* Modal de terminal bancaria (tarjeta) */
-    .terminal-icono { font-size: 3rem; margin-bottom: 0.5rem; }
+    .terminal-icono {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+
     .spinner {
       width: 38px;
       height: 38px;
@@ -123,8 +150,11 @@
       border-radius: 50%;
       animation: giro-spinner 0.9s linear infinite;
     }
+
     @keyframes giro-spinner {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     /* Modal de transferencia (SPEI) */
@@ -134,6 +164,7 @@
       gap: 0.75rem;
       margin-bottom: 1rem;
     }
+
     .spei-banco__logo {
       width: 48px;
       height: 48px;
@@ -144,6 +175,7 @@
       background: rgba(5, 86, 81, 0.08);
       border-radius: 50%;
     }
+
     .spei-dato {
       display: flex;
       justify-content: space-between;
@@ -152,7 +184,12 @@
       border-bottom: 1px dashed var(--border-color);
       font-size: 0.9rem;
     }
-    .spei-dato__valor { font-weight: 600; text-align: right; }
+
+    .spei-dato__valor {
+      font-weight: 600;
+      text-align: right;
+    }
+
     .spei-clabe {
       font-family: 'Courier New', Courier, monospace;
       font-size: 1.15rem;
@@ -161,13 +198,28 @@
 
     /* Estilos exclusivos para imprimir el ticket (HU-29) */
     @media print {
-      body * { visibility: hidden; }
-      #modalTicket, #modalTicket * { visibility: visible; }
-      #modalTicket { 
-        position: absolute; left: 0; top: 0; width: 100%; 
-        background: white; box-shadow: none; display: block !important;
+      body * {
+        visibility: hidden;
       }
-      .no-print { display: none !important; }
+
+      #modalTicket,
+      #modalTicket * {
+        visibility: visible;
+      }
+
+      #modalTicket {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white;
+        box-shadow: none;
+        display: block !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -176,7 +228,7 @@
   <div class="app-container">
     <aside class="sidebar">
       <div class="sidebar__brand">La Number One</div>
-      
+
       <div class="sidebar__user-profile">
         <img id="userAvatarImg" src="/img/avatars/admin.png" alt="Avatar" class="sidebar__avatar" />
         <div class="sidebar__user-info">
@@ -215,12 +267,14 @@
 
     <main class="main-content main-content--pos">
       <h1>Punto de venta</h1>
-      <p class="text-muted" style="margin-bottom: 0.75rem;">Agrega productos escaneando, buscando por nombre o haciendo clic sobre ellos. Los totales se recalculan automáticamente.</p>
+      <p class="text-muted" style="margin-bottom: 0.75rem;">Agrega productos escaneando, buscando por nombre o haciendo
+        clic sobre ellos. Los totales se recalculan automáticamente.</p>
 
       <div class="pos-header-status"
         style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 0.6rem 1.25rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid #e5e7eb;">
         <div>
-          <span style="font-size: 0.85rem; color: #6b7280; text-transform: uppercase; font-weight: 600;">Folio de Venta</span>
+          <span style="font-size: 0.85rem; color: #6b7280; text-transform: uppercase; font-weight: 600;">Folio de
+            Venta</span>
           <h2 id="lblFolio" style="margin: 0; color: #111827; font-size: 1.4rem;">Generando...</h2>
         </div>
         <div style="text-align: right;">
@@ -228,7 +282,7 @@
           <small id="lblFecha" style="color: #6b7280;">--/--/----</small>
         </div>
       </div>
-      
+
       <div id="alertMessage" class="alert alert--error" hidden></div>
 
       <!--
@@ -238,81 +292,85 @@
       -->
       <div class="pos-layout">
 
-      <!-- PANEL IZQUIERDO: búsqueda, cantidad/descuento y catálogo por categorías -->
-      <section class="pos-panel pos-panel-catalogo">
-      <h2 class="pos-panel__titulo">Categorías y búsqueda</h2>
+        <!-- PANEL IZQUIERDO: búsqueda, cantidad/descuento y catálogo por categorías -->
+        <section class="pos-panel pos-panel-catalogo">
+          <h2 class="pos-panel__titulo">Categorías y búsqueda</h2>
 
-      <div class="carrito-toolbar">
-        <div class="form-group" style="flex-grow: 1; min-width: 200px;">
-          <label class="form-label">Buscar / Escanear Código</label>
-          <input type="text" id="inputBuscarProducto" class="form-input" placeholder="Escanea código o escribe nombre..." autocomplete="off" autofocus />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Cantidad</label>
-          <input type="number" id="inputCantidad" class="form-input" min="1" value="1" style="width: 100px;" />
-        </div>
-        <div class="form-group">
-          <label class="form-label" title="Si el producto no tiene descuento, deja el valor en 0">Descuento</label>
-          <select id="selectDescuentoTipo" class="form-select" style="width: 130px;">
-            <option value="monto">$ Monto</option>
-            <option value="porcentaje">% Porcentaje</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Valor</label>
-          <input type="number" id="inputDescuentoValor" class="form-input" min="0" value="0" style="width: 100px;" />
-        </div>
-        <!-- Se eliminó el botón "Agregar a la venta": ahora el producto se agrega con un clic sobre su tarjeta (o con Enter en el buscador) -->
-      </div>
+          <div class="carrito-toolbar">
+            <div class="form-group" style="flex-grow: 1; min-width: 200px;">
+              <label class="form-label">Buscar / Escanear Código</label>
+              <input type="text" id="inputBuscarProducto" class="form-input"
+                placeholder="Escanea código o escribe nombre..." autocomplete="off" autofocus />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cantidad</label>
+              <input type="number" id="inputCantidad" class="form-input" min="1" value="1" style="width: 100px;" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" title="Si el producto no tiene descuento, deja el valor en 0">Descuento</label>
+              <select id="selectDescuentoTipo" class="form-select" style="width: 130px;">
+                <option value="monto">$ Monto</option>
+                <option value="porcentaje">% Porcentaje</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Valor</label>
+              <input type="number" id="inputDescuentoValor" class="form-input" min="0" value="0"
+                style="width: 100px;" />
+            </div>
+            <!-- Se eliminó el botón "Agregar a la venta": ahora el producto se agrega con un clic sobre su tarjeta (o con Enter en el buscador) -->
+          </div>
 
-      <!-- Catálogo: categorías por defecto, productos de la categoría o resultados de la búsqueda en vivo -->
-      <div class="catalogo-panel">
-        <div class="catalogo-header">
-          <button type="button" class="btn-link-add" id="btnVolverCategorias" hidden>&larr; Categorías</button>
-          <span class="catalogo-titulo" id="catalogoTitulo">Categorías</span>
-        </div>
-        <div class="catalogo-scroll" id="catalogoContenedor">
-          <div class="catalogo-grid" id="catalogoGrid"></div>
-        </div>
-      </div>
-      </section>
+          <!-- Catálogo: categorías por defecto, productos de la categoría o resultados de la búsqueda en vivo -->
+          <div class="catalogo-panel">
+            <div class="catalogo-header">
+              <button type="button" class="btn-link-add" id="btnVolverCategorias" hidden>&larr; Categorías</button>
+              <span class="catalogo-titulo" id="catalogoTitulo">Categorías</span>
+            </div>
+            <div class="catalogo-scroll" id="catalogoContenedor">
+              <div class="catalogo-grid" id="catalogoGrid"></div>
+            </div>
+          </div>
+        </section>
 
-      <!-- PANEL DERECHO: productos agregados (con scroll) y totales siempre visibles -->
-      <section class="pos-panel pos-panel-venta">
-      <h2 class="pos-panel__titulo">Productos agregados y totales</h2>
+        <!-- PANEL DERECHO: productos agregados (con scroll) y totales siempre visibles -->
+        <section class="pos-panel pos-panel-venta">
+          <h2 class="pos-panel__titulo">Productos agregados y totales</h2>
 
-      <!-- Caja con scroll: solo la lista se desplaza, los totales y el botón Cobrar quedan fijos abajo -->
-      <div class="pos-venta-lista" id="carritoScroll">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Producto</th>
-            <th>Cant.</th>
-            <th>Precio</th>
-            <th>Descuento</th>
-            <th>Total línea</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="carritoBody">
-          <tr>
-            <td colspan="6" class="text-muted">El carrito está vacío.</td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
+          <!-- Caja con scroll: solo la lista se desplaza, los totales y el botón Cobrar quedan fijos abajo -->
+          <div class="pos-venta-lista" id="carritoScroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Cant.</th>
+                  <th>Precio</th>
+                  <th>Descuento</th>
+                  <th>Total línea</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="carritoBody">
+                <tr>
+                  <td colspan="6" class="text-muted">El carrito está vacío.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-      <!-- Totales de la venta: siempre visibles en pantalla, fuera del scroll de la lista -->
-      <div class="totales-venta">
-        <div class="totales-venta__fila"><span>Subtotal</span><span id="totSubtotal">$0.00</span></div>
-        <div class="totales-venta__fila"><span>Descuentos</span><span id="totDescuentos">-$0.00</span></div>
-        <div class="totales-venta__fila"><span>IVA (16%)</span><span id="totIva">$0.00</span></div>
-        <div class="totales-venta__fila totales-venta__fila--total"><span>Total</span><span id="totTotal">$0.00</span></div>
-        <button class="btn btn--primary" id="btnAbrirCobro" style="width: 100%; margin-top: 1rem; font-size: 1.1rem; padding: 1rem;" disabled>
-          Cobrar
-        </button>
-      </div>
-      </section>
+          <!-- Totales de la venta: siempre visibles en pantalla, fuera del scroll de la lista -->
+          <div class="totales-venta">
+            <div class="totales-venta__fila"><span>Subtotal</span><span id="totSubtotal">$0.00</span></div>
+            <div class="totales-venta__fila"><span>Descuentos</span><span id="totDescuentos">-$0.00</span></div>
+            <div class="totales-venta__fila"><span>IVA (16%)</span><span id="totIva">$0.00</span></div>
+            <div class="totales-venta__fila totales-venta__fila--total"><span>Total</span><span
+                id="totTotal">$0.00</span></div>
+            <button class="btn btn--primary" id="btnAbrirCobro"
+              style="width: 100%; margin-top: 1rem; font-size: 1.1rem; padding: 1rem;" disabled>
+              Cobrar
+            </button>
+          </div>
+        </section>
 
       </div><!-- /.pos-layout -->
     </main>
@@ -321,9 +379,11 @@
   <!-- Modal Cobro -->
   <div class="modal-overlay modal--hidden" id="modalCobro">
     <div class="modal-card" style="max-width: 500px; padding: 0;">
-      <div class="modal-header" style="padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+      <div class="modal-header"
+        style="padding: 1.5rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
         <h2 style="margin: 0; font-size: 1.25rem;">Liquidación de Venta</h2>
-        <button class="modal-close" id="btnCerrarCobro" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+        <button class="modal-close" id="btnCerrarCobro"
+          style="background:none; border:none; font-size:1.5rem; cursor:pointer;">&times;</button>
       </div>
       <div class="modal-body" style="padding: 1.5rem;">
         <div class="totales-venta__fila totales-venta__fila--total" style="font-size: 1.5rem; margin-bottom: 1.5rem;">
@@ -340,20 +400,22 @@
         </div>
         <div id="divMontoRecibido" class="form-group">
           <label class="form-label">Monto Recibido ($)</label>
-          <input type="number" id="inputMontoRecibido" class="form-input" min="0" step="0.01" placeholder="Ej. 500.00" />
+          <input type="number" id="inputMontoRecibido" class="form-input" min="0" step="0.01"
+            placeholder="Ej. 500.00" />
         </div>
         <div class="totales-venta__fila" style="font-size: 1.2rem; color: var(--color-success); margin-top: 1.5rem;">
           <span>Cambio a Devolver</span>
           <span id="modalCambio">$0.00</span>
         </div>
       </div>
-      <div class="modal-footer" style="padding: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 1rem;">
+      <div class="modal-footer"
+        style="padding: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 1rem;">
         <button class="btn btn--secondary" id="btnCancelarCobro">Cancelar</button>
         <button class="btn btn--primary" id="btnConfirmarPago">Confirmar Transacción</button>
       </div>
     </div>
   </div>
-  
+
   <!-- Modal Quitar Producto -->
   <div class="modal-overlay modal--hidden" id="modalQuitar">
     <div class="modal-card" style="max-width: 440px; padding: 0;">
@@ -362,21 +424,25 @@
       </div>
       <div class="modal-body" style="padding: 1.5rem;">
         <p style="margin: 0 0 0.25rem 0; font-weight: 700;" id="quitarNombre">---</p>
-        <p class="text-muted" style="margin: 0 0 1.25rem 0;">En el carrito: <strong id="quitarEnCarrito">0</strong> pza(s)</p>
+        <p class="text-muted" style="margin: 0 0 1.25rem 0;">En el carrito: <strong id="quitarEnCarrito">0</strong>
+          pza(s)</p>
         <div class="form-group">
           <label class="form-label" for="inputQuitarCantidad">Cantidad a quitar</label>
           <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <input type="number" id="inputQuitarCantidad" class="form-input" min="1" step="1" value="1" style="width: 120px;" />
+            <input type="number" id="inputQuitarCantidad" class="form-input" min="1" step="1" value="1"
+              style="width: 120px;" />
             <button type="button" class="btn-link-add" id="btnQuitarTodo">Quitar todo</button>
           </div>
         </div>
         <div class="form-group" style="margin-bottom: 0;">
           <label class="form-label" for="inputQuitarContrasena">Contraseña del administrador</label>
-          <input type="password" id="inputQuitarContrasena" class="form-input" autocomplete="new-password" placeholder="Autorización requerida" />
+          <input type="password" id="inputQuitarContrasena" class="form-input" autocomplete="new-password"
+            placeholder="Autorización requerida" />
           <small id="errQuitar" style="color: var(--color-danger);" hidden></small>
         </div>
       </div>
-      <div class="modal-footer" style="padding: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 1rem;">
+      <div class="modal-footer"
+        style="padding: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 1rem;">
         <button class="btn btn--secondary" id="btnCancelarQuitar">Cancelar</button>
         <button class="btn btn--danger" id="btnConfirmarQuitar">Autorizar y quitar</button>
       </div>
@@ -393,16 +459,20 @@
         <div class="terminal-icono">💳</div>
         <div class="spinner"></div>
         <p style="margin: 0 0 0.25rem 0; font-weight: 700;">Esperando cobro en terminal bancaria...</p>
-        <p class="text-muted" style="margin: 0 0 1.25rem 0;">Total a cobrar en la terminal: <strong id="tarjetaMonto">$0.00</strong></p>
+        <p class="text-muted" style="margin: 0 0 1.25rem 0;">Total a cobrar en la terminal: <strong
+            id="tarjetaMonto">$0.00</strong></p>
         <div class="form-group" style="text-align: left; margin-bottom: 0; display: none;">
           <label class="form-label" for="inputNumAutorizacion">No. de Autorización (opcional)</label>
-          <input type="text" id="inputNumAutorizacion" class="form-input" maxlength="6" inputmode="numeric" placeholder="Ej. 123456" autocomplete="off" />
+          <input type="text" id="inputNumAutorizacion" class="form-input" maxlength="6" inputmode="numeric"
+            placeholder="Ej. 123456" autocomplete="off" />
           <small class="text-muted">Código de 6 dígitos que imprime el voucher del banco.</small>
-          <small id="errNumAutorizacion" style="color: var(--color-danger);" hidden>Debe contener exactamente 6 dígitos.</small>
+          <small id="errNumAutorizacion" style="color: var(--color-danger);" hidden>Debe contener exactamente 6
+            dígitos.</small>
         </div>
         <small class="text-muted">El No. de Autorización se genera automáticamente al confirmar el pago.</small>
       </div>
-      <div class="modal-footer" style="padding: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 1rem;">
+      <div class="modal-footer"
+        style="padding: 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 1rem;">
         <button class="btn btn--danger" id="btnRechazarTarjeta">Rechazar / Cancelar</button>
         <button class="btn btn--primary" id="btnAprobarTarjeta">Aprobar Pago</button>
       </div>
@@ -424,22 +494,29 @@
           </div>
         </div>
         <div class="spei-dato"><span>Titular</span><span class="spei-dato__valor" id="speiTitular">---</span></div>
-        <div class="spei-dato"><span>CLABE interbancaria</span><span class="spei-dato__valor spei-clabe" id="speiClabe">---</span></div>
-        <div class="spei-dato"><span>Referencia</span><span class="spei-dato__valor" id="speiReferencia">---</span></div>
-        <div class="spei-dato" style="border-bottom: none;"><span>Monto a recibir</span><span class="spei-dato__valor" id="speiMonto" style="font-size: 1.3rem; color: var(--color-primary);">$0.00</span></div>
-        <button class="btn btn--primary" id="btnConfirmarFondos" style="width: 100%; margin-top: 1rem; font-size: 1.1rem; padding: 1rem;">
+        <div class="spei-dato"><span>CLABE interbancaria</span><span class="spei-dato__valor spei-clabe"
+            id="speiClabe">---</span></div>
+        <div class="spei-dato"><span>Referencia</span><span class="spei-dato__valor" id="speiReferencia">---</span>
+        </div>
+        <div class="spei-dato" style="border-bottom: none;"><span>Monto a recibir</span><span class="spei-dato__valor"
+            id="speiMonto" style="font-size: 1.3rem; color: var(--color-primary);">$0.00</span></div>
+        <button class="btn btn--primary" id="btnConfirmarFondos"
+          style="width: 100%; margin-top: 1rem; font-size: 1.1rem; padding: 1rem;">
           Confirmar recepción de fondos
         </button>
       </div>
-      <div class="modal-footer" style="padding: 1rem 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end;">
+      <div class="modal-footer"
+        style="padding: 1rem 1.5rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end;">
         <button class="btn btn--danger" id="btnCancelarTransferencia">Cancelar</button>
       </div>
     </div>
   </div>
-  
+
   <!-- HU-29: Modal del Comprobante / Ticket de Venta -->
-  <div id="modalTicket" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000;">
-    <div style="background: #fff; width: 320px; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); font-family: 'Courier New', Courier, monospace; font-size: 12px; color: #000;">
+  <div id="modalTicket"
+    style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000;">
+    <div
+      style="background: #fff; width: 320px; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); font-family: 'Courier New', Courier, monospace; font-size: 12px; color: #000;">
       <div style="text-align: center; margin-bottom: 15px;">
         <h3 style="margin: 0; font-size: 16px;">PUNTO DE VENTA UV</h3>
         <p style="margin: 2px 0;">Sucursal Centro · Ruiz Cortines 125</p>
@@ -447,10 +524,14 @@
       </div>
 
       <div style="margin-bottom: 15px; border-bottom: 1px dashed #000; padding-bottom: 10px;">
-        <div style="display: flex; justify-content: space-between;"><span>Folio:</span> <strong id="tkFolio">---</strong></div>
-        <div style="display: flex; justify-content: space-between;"><span>Cajero:</span> <span id="tkCajero">---</span></div>
-        <div style="display: flex; justify-content: space-between;"><span>Fecha:</span> <span id="tkFecha">---</span></div>
-        <div style="display: flex; justify-content: space-between;"><span>Cliente:</span> <span>PÚBLICO EN GENERAL</span></div>
+        <div style="display: flex; justify-content: space-between;"><span>Folio:</span> <strong
+            id="tkFolio">---</strong></div>
+        <div style="display: flex; justify-content: space-between;"><span>Cajero:</span> <span id="tkCajero">---</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;"><span>Fecha:</span> <span id="tkFecha">---</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;"><span>Cliente:</span> <span>PÚBLICO EN
+            GENERAL</span></div>
       </div>
 
       <table style="width: 100%; text-align: left; margin-bottom: 10px; border-collapse: collapse;">
@@ -465,26 +546,34 @@
       </table>
 
       <div style="border-top: 1px dashed #000; padding-top: 10px; margin-bottom: 15px;">
-        <div style="display: flex; justify-content: space-between;"><span>Subtotal:</span> <span id="tkSubtotal">$0.00</span></div>
-        <div style="display: flex; justify-content: space-between;"><span>IVA (16%):</span> <span id="tkIva">$0.00</span></div>
-        <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; margin-top: 5px;">
+        <div style="display: flex; justify-content: space-between;"><span>Subtotal:</span> <span
+            id="tkSubtotal">$0.00</span></div>
+        <div style="display: flex; justify-content: space-between;"><span>IVA (16%):</span> <span
+            id="tkIva">$0.00</span></div>
+        <div
+          style="display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; margin-top: 5px;">
           <span>TOTAL:</span> <span id="tkTotal">$0.00</span>
         </div>
       </div>
 
       <div style="border-top: 1px dashed #000; padding-top: 10px; margin-bottom: 20px;">
-        <div style="display: flex; justify-content: space-between;"><span>Método de Pago:</span> <span id="tkMetodo">---</span></div>
-        <div style="display: flex; justify-content: space-between;"><span>Recibido:</span> <span id="tkRecibido">$0.00</span></div>
-        <div style="display: flex; justify-content: space-between;"><span>Cambio:</span> <span id="tkCambio">$0.00</span></div>
-        <div id="tkAutorizacionFila" style="display: none; justify-content: space-between;"><span>No. Autorización:</span> <span id="tkAutorizacion">---</span></div>
+        <div style="display: flex; justify-content: space-between;"><span>Método de Pago:</span> <span
+            id="tkMetodo">---</span></div>
+        <div style="display: flex; justify-content: space-between;"><span>Recibido:</span> <span
+            id="tkRecibido">$0.00</span></div>
+        <div style="display: flex; justify-content: space-between;"><span>Cambio:</span> <span
+            id="tkCambio">$0.00</span></div>
+        <div id="tkAutorizacionFila" style="display: none; justify-content: space-between;"><span>No.
+            Autorización:</span> <span id="tkAutorizacion">---</span></div>
       </div>
 
       <div style="border: 1px dashed #000; padding: 8px; margin-bottom: 15px; text-align: center;">
         <p style="margin: 2px 0; font-weight: bold;">¿REQUIERE FACTURA?</p>
         <p style="margin: 2px 0;">Folio de Facturación:</p>
-        <p style="margin: 4px 0; font-size: 15px; font-weight: bold; letter-spacing: 1px;" id="tkFolioFacturacion">---</p>
+        <p style="margin: 4px 0; font-size: 15px; font-weight: bold; letter-spacing: 1px;" id="tkFolioFacturacion">---
+        </p>
         <p style="margin: 2px 0;">Ingrese a:</p>
-        <p style="margin: 2px 0; word-break: break-all;">http://localhost:3000/facturacion.lanumberone</p>
+        <p style="margin: 2px 0; word-break: break-all;">http://localhost:3020/facturacion.lanumberone</p>
         <p style="margin: 2px 0;">con este folio para realizar su facturación.</p>
       </div>
 
@@ -494,8 +583,12 @@
       </div>
 
       <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: center;" class="no-print">
-        <button id="btnImprimirTicket" style="background: #046b4e; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%;">Imprimir Ticket</button>
-        <button id="btnCerrarTicket" style="background: #e5e7eb; color: #374151; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%;">Cerrar Venta</button>
+        <button id="btnImprimirTicket"
+          style="background: #046b4e; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%;">Imprimir
+          Ticket</button>
+        <button id="btnCerrarTicket"
+          style="background: #e5e7eb; color: #374151; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%;">Cerrar
+          Venta</button>
       </div>
     </div>
   </div>

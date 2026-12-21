@@ -166,46 +166,46 @@ const getPedidoByFolio = async (folio) => {
  */
 const registrarRecepcionMercancia = async (folio, itemsRecibidos) => {
   const connection = await db.getConnection();
-  
+
   try {
     await connection.beginTransaction();
-    
+
     const [pedidos] = await connection.execute(
       'SELECT id, estado FROM pedidos WHERE folio = ? FOR UPDATE',
       [folio]
     );
-    
+
     if (pedidos.length === 0) {
       throw new Error(`No se encontró el pedido con folio ${folio}.`);
     }
     const pedido = pedidos[0];
-    
+
     if (pedido.estado === 'recibido') {
       throw new Error(`El pedido ${folio} ya fue recibido completamente.`);
     }
 
     let todoCompleto = true;
-    
+
     for (const item of itemsRecibidos) {
       const cantRecibida = Number(item.cantidadRecibida) || 0;
-      
+
       const [lineas] = await connection.execute(
         'SELECT cantidad_solicitada, cantidad_recibida FROM pedido_detalle WHERE pedido_id = ? AND producto_id = ? FOR UPDATE',
         [pedido.id, Number(item.productoId)]
       );
-      
-      if (lineas.length === 0) continue; 
+
+      if (lineas.length === 0) continue;
 
       const cantSolicitada = lineas[0].cantidad_solicitada || 0;
       const cantAnterior = lineas[0].cantidad_recibida || 0;
       const piezasNuevas = cantRecibida - cantAnterior;
-      
+
       const estadoLinea = cantRecibida >= cantSolicitada ? 'completo' : 'incompleto';
-      
+
       if (estadoLinea === 'incompleto') {
         todoCompleto = false;
       }
-      
+
       // Se actualiza únicamente la cantidad recibida (MySQL calcula 'estado_linea' automáticamente)
       await connection.execute(
         `UPDATE pedido_detalle
@@ -213,7 +213,7 @@ const registrarRecepcionMercancia = async (folio, itemsRecibidos) => {
          WHERE pedido_id = ? AND producto_id = ?`,
         [cantRecibida, pedido.id, Number(item.productoId)]
       );
-      
+
       if (piezasNuevas > 0) {
         await connection.execute(
           "INSERT INTO lotes_producto (producto_id, cantidad, fecha_caducidad, estado, recibido_en) VALUES (?, ?, NULL, 'pendiente', NOW())",
@@ -221,16 +221,16 @@ const registrarRecepcionMercancia = async (folio, itemsRecibidos) => {
         );
       }
     }
-    
+
     const estadoFinal = todoCompleto ? 'recibido' : 'incompleto';
-    
+
     await connection.execute(
       'UPDATE pedidos SET estado = ?, fecha_recepcion = NOW() WHERE id = ?',
       [estadoFinal, pedido.id]
     );
-    
+
     await connection.commit();
-    
+
     return {
       ok: true,
       folio,
@@ -239,7 +239,7 @@ const registrarRecepcionMercancia = async (folio, itemsRecibidos) => {
   } catch (error) {
     await connection.rollback();
     throw error;
-  } finally {    
+  } finally {
     connection.release();
   }
 };
@@ -256,7 +256,7 @@ const updateEstadoPedido = async (folio, nuevoEstado) => {
     'UPDATE pedidos SET estado = ? WHERE folio = ?',
     [nuevoEstado, folio]
   );
-  
+
   return result.affectedRows > 0;
 };
 

@@ -24,6 +24,7 @@
   background-color: var(--color-primary);
   color: var(--text-white);
 }
+
 .btn--primary:hover {
   background-color: var(--color-primary-hover);
 }
@@ -32,6 +33,7 @@
   background-color: var(--color-secondary);
   color: var(--text-white);
 }
+
 .btn--secondary:hover {
   background-color: var(--color-secondary-hover);
 }
@@ -41,6 +43,7 @@
   color: var(--color-danger);
   border-color: #FCA5A5;
 }
+
 .btn--danger:hover {
   background-color: #F87171;
   color: var(--text-white);
@@ -59,6 +62,7 @@
   cursor: pointer;
   transition: background-color 0.2s;
 }
+
 .btn-icon-delete:hover {
   background-color: var(--color-danger);
   color: #FFFFFF;
@@ -77,6 +81,7 @@
   cursor: pointer;
   padding: 0.25rem 0;
 }
+
 .btn-link-add:hover {
   color: var(--color-primary-hover);
   text-decoration: underline;
@@ -96,7 +101,8 @@
   color: var(--text-main);
 }
 
-.form-input, .form-select {
+.form-input,
+.form-select {
   width: 100%;
   padding: 0.625rem 0.875rem;
   font-size: 0.875rem;
@@ -108,7 +114,8 @@
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.form-input:focus, .form-select:focus {
+.form-input:focus,
+.form-select:focus {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(5, 86, 81, 0.15);
 }
@@ -185,9 +192,22 @@
   font-weight: 600;
   border-radius: 9999px;
 }
-.badge--success { background-color: #E6F0EF; color: var(--color-primary); }
-.badge--warning { background-color: #FEF3C7; color: #B45309; }
-.badge--danger  { background-color: #FEE2E2; color: #B91C1C; }
+
+.badge--success {
+  background-color: #E6F0EF;
+  color: var(--color-primary);
+}
+
+.badge--warning {
+  background-color: #FEF3C7;
+  color: #B45309;
+}
+
+.badge--danger {
+  background-color: #FEE2E2;
+  color: #B91C1C;
+}
+
 /* ==========================================================================
    ALERTAS (mensajes de éxito/error en formularios y listados)
    ========================================================================== */
@@ -198,11 +218,13 @@
   font-weight: 600;
   font-size: 0.875rem;
 }
+
 .alert--success {
   background-color: #E6F0EF;
   color: var(--color-primary);
   border: 1px solid var(--color-primary);
 }
+
 .alert--error {
   background-color: #FEE2E2;
   color: var(--color-danger);
@@ -220,9 +242,20 @@
 }
 
 /* Variantes de .badge por rol de usuario */
-.badge--role-admin { background-color: rgba(5, 86, 81, 0.1); color: var(--color-primary); }
-.badge--role-cajero { background-color: rgba(37, 99, 235, 0.1); color: var(--color-secondary); }
-.badge--role-almacenista { background-color: #FEF3C7; color: #B45309; }
+.badge--role-admin {
+  background-color: rgba(5, 86, 81, 0.1);
+  color: var(--color-primary);
+}
+
+.badge--role-cajero {
+  background-color: rgba(37, 99, 235, 0.1);
+  color: var(--color-secondary);
+}
+
+.badge--role-almacenista {
+  background-color: #FEF3C7;
+  color: #B45309;
+}
 
 /* Botón icono de editar (pareja de .btn-icon-delete) */
 .btn-icon-edit {
@@ -237,6 +270,7 @@
   cursor: pointer;
   transition: background-color 0.2s;
 }
+
 .btn-icon-edit:hover {
   background-color: var(--color-secondary);
   color: #FFFFFF;
@@ -277,7 +311,8 @@
   flex-shrink: 0;
   margin-bottom: 0.75rem;
 }
-.pos-panel-catalogo .carrito-toolbar > .form-group:first-child {
+
+.pos-panel-catalogo .carrito-toolbar>.form-group:first-child {
   flex: 1 1 100%;
 }
 
@@ -289,6 +324,7 @@
   flex-direction: column;
   margin-bottom: 0;
 }
+
 .pos-panel-catalogo .catalogo-scroll {
   flex: 1;
   min-height: 0;
@@ -325,6 +361,7 @@
   .pos-panel-catalogo .catalogo-scroll {
     max-height: 320px;
   }
+
   .pos-venta-lista {
     max-height: 360px;
   }

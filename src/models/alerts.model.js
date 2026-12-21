@@ -82,14 +82,14 @@ const getAlertasCaducidad = async () => {
     GROUP BY p.id, p.nombre
     ORDER BY fecha_caducidad ASC
   `;
- 
+
   const [rows] = await db.execute(query, [UMBRAL_CADUCIDAD_DIAS]);
- 
+
   const hoy = new Date();
   return rows.map((producto) => {
     const fechaCad = new Date(producto.fecha_caducidad);
     const diasRestantes = Math.ceil((fechaCad - hoy) / (1000 * 60 * 60 * 24));
- 
+
     return {
       productoId: producto.id,
       productoNombre: producto.nombre,
@@ -98,7 +98,7 @@ const getAlertasCaducidad = async () => {
     };
   });
 };
- 
+
 module.exports = {
   getAlertas,
   getAlertasCaducidad

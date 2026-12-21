@@ -46,8 +46,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // CONFIGURACIÓN HOMOLOGADA DEL MENÚ POR ROL (HU-03)
     // ==========================================================================
     function configurarMenuPorRol(rol) {
-    // La visibilidad de accesos ahora es gobernada centralizadamente por perfil.js
-  }
+        // La visibilidad de accesos ahora es gobernada centralizadamente por perfil.js
+    }
 
     document.getElementById('btnLogout')?.addEventListener('click', (e) => {
         e.preventDefault();
@@ -129,12 +129,12 @@ document.addEventListener('DOMContentLoaded', () => {
     btnAgregarCorreo.addEventListener('click', () => agregarFilaCorreo());
 
     const inputBuscarInactivos = document.getElementById('buscarProveedorInactivo');
-    document.getElementById('buscarProveedor').addEventListener('input', function(e) {
+    document.getElementById('buscarProveedor').addEventListener('input', function (e) {
         if (inputBuscarInactivos) inputBuscarInactivos.value = e.target.value;
         filtrarFilasProveedores(e.target.value);
     });
 
-    inputBuscarInactivos?.addEventListener('input', function(e) {
+    inputBuscarInactivos?.addEventListener('input', function (e) {
         document.getElementById('buscarProveedor').value = e.target.value;
         filtrarFilasProveedores(e.target.value);
     });
@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ...tablaBody.getElementsByTagName('tr'),
             ...document.getElementById('tablaInactivosBody').getElementsByTagName('tr')
         ];
-        
+
         Array.from(filas).forEach(fila => {
             const textoFila = fila.textContent.toLowerCase();
             fila.style.display = textoFila.includes(termino) ? '' : 'none';
@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const response = await fetch(url, {
                 method: method,
-                headers: { 
+                headers: {
                     'Content-Type': 'application/json',
                     'x-user-role': userRole
                 },
@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     proveedoresCache[prov.id] = prov;
                     const esActivo = prov.activo === 1 || prov.activo === true || prov.activo === '1';
                     const tr = document.createElement('tr');
-                    
+
                     if (esActivo) {
                         activos++;
                         tr.innerHTML = `
@@ -254,7 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.reactivarProveedor = async (id) => {
         if (!confirm('¿Deseas reactivar a este proveedor?')) return;
         try {
-            const response = await fetch(`/api/suppliers/${id}/reactivate`, { 
+            const response = await fetch(`/api/suppliers/${id}/reactivate`, {
                 method: 'PUT',
                 headers: { 'x-user-role': userRole }
             });
@@ -281,14 +281,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.bajaLogicaProveedor = async (id) => {
         if (!confirm('¿Estás seguro de dar de baja a este proveedor? Pasará a estado inactivo.')) return;
-        
+
         try {
-            const response = await fetch(`/api/suppliers/${id}`, { 
+            const response = await fetch(`/api/suppliers/${id}`, {
                 method: 'DELETE',
                 headers: { 'x-user-role': userRole }
             });
             const result = await response.json();
-            
+
             if (result.success) {
                 cargarProveedores();
                 mostrarAlerta('success', result.message);
@@ -319,7 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
         alertBox.style.padding = '10px';
         alertBox.style.borderRadius = '5px';
         alertBox.hidden = false;
-        
+
         if (!enModal) setTimeout(() => alertBox.hidden = true, 4000);
     }
 
