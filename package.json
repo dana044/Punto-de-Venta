@@ -26,5 +26,6 @@
   },
   "directories": {
     "test": "tests"
-  }
+  },
+  "devDependencies": {}
 }
