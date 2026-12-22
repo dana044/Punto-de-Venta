@@ -1,7 +1,11 @@
 /**
  * @file inventory.controller.js
  * @description Controlador para la gestión de productos y distribuidores en inventario.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Diego Rafael Jiménez Trujano (The Peacemaker - Programador XP)
  */
 
 const {

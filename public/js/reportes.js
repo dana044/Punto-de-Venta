@@ -1,6 +1,8 @@
 /**
  * @file reportes.js
  * @description Controlador unificado de reportes con captura inmediata para PDF/impresión.
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 
 const API_STOCK_BAJO = '/api/inventory/reportes/stock-bajo';

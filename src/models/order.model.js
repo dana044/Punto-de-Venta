@@ -1,8 +1,12 @@
 /**
  * @file order.model.js
  * @description Modelo de persistencia para pedidos a proveedores y recepción de mercancía en MySQL.
- * @author Jetzaly Josmery Tello Campos & Stephanie Elizdeth Hernández Prieto
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Jetzaly Josmery Tello Campos (Coach - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Alfonso Mendoza Vásquez (Doomsayer - Programador XP)
  */
 
 const db = require('../config/db.js');

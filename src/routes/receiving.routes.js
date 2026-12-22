@@ -1,6 +1,11 @@
 /**
  * @file receiving.routes.js
  * @description Rutas para la generación y recepción de pedidos a proveedores (HU-31 y HU-32).
+ * @author Jetzaly Josmery Tello Campos (Coach - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Alfonso Mendoza Vásquez (Doomsayer - Programador XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @version 2.0.0
  */
 
 const express = require('express');

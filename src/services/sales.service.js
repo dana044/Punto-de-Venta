@@ -1,7 +1,10 @@
 /**
  * @file sales.service.js
  * @description Calcular y liquidar ventas conectando a MySQL.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Jetzaly Josmery Tello Campos (Coach - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Diego Rafael Jiménez Trujano (The Peacemaker - Programador XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
  */
 
 const crypto = require('crypto');

@@ -1,7 +1,10 @@
 /**
  * @file alerts.routes.js
  * @description Rutas de las alertas automáticas de stock bajo (umbral fijo).
- * @author Jetzaly Josmery Tello Campos
+ * @author Jetzaly Josmery Tello Campos (Coach - Programadora XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @version 2.1.0
  */
 
 const express = require('express');

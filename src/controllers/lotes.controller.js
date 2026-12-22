@@ -1,7 +1,7 @@
 /**
  * @file lotes.controller.js
  * @description Controlador para gestionar operaciones sobre los lotes de almacén.
- * @author Dana Carmona
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
  */
 
 const loteModel = require('../models/lote.model.js');

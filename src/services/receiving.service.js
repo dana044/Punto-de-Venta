@@ -1,7 +1,9 @@
 /**
  * @file receiving.service.js
  * @description Registrar recepción de mercancía adaptado a la 3FN (creación de lotes).
- * @author Jetzaly Josmery Tello Campos
+ * @author Jetzaly Josmery Tello Campos (Coach - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
  */
 
 const { getPedidoByFolio, getPedidosPendientes } = require('../models/order.model.js');

@@ -2,7 +2,10 @@
  * @file receiving.controller.js
  * @description Controlador para la emisión de órdenes de reabastecimiento (HU-31)
  * y recepción de mercancía en almacén (HU-32).
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Jetzaly Josmery Tello Campos (Coach - Programador XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Alfonso Mendoza Vásquez (Doomsayer - Programador XP)
  */
 
 const orderModel = require('../models/order.model.js');

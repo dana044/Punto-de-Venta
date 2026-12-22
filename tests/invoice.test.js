@@ -2,7 +2,7 @@
  * @file invoice.test.js
  * @description Pruebas de las reglas de la facturación simulada (no requieren base de datos).
  * Ejecutar con: node --test tests/invoice.test.js
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 const test = require('node:test');
 const assert = require('node:assert');

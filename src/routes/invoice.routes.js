@@ -2,7 +2,7 @@
  * @file invoice.routes.js
  * @description Rutas del módulo de facturación SIMULADA.
  * Son PÚBLICAS a propósito (sin permitirRoles): las usa el cliente, que no tiene cuenta en el sistema.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 const express = require('express');
 const router = express.Router();

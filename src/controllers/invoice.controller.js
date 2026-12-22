@@ -2,7 +2,7 @@
  * @file invoice.controller.js
  * @description Controlador del módulo de facturación SIMULADA. Sus endpoints son públicos porque
  * los usa el cliente con el folio de su ticket; devuelven únicamente los datos mínimos de la venta.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 const invoiceService = require('../services/invoice.service.js');
 

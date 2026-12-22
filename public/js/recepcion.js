@@ -17,7 +17,11 @@ function escapeHtml(valor) {
 /**
  * @file recepcion.js
  * @description Controlador del cliente para emisión (HU-31) y seguimiento/recepción de pedidos (HU-32).
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Jetzaly Josmery Tello Campos (Coach - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Alfonso Mendoza Vasquez (Doomsayer - Programadora XP)
+ * @version 4.1.0
  */
 
 const API_PEDIDOS = '/api/receiving/pedidos';

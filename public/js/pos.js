@@ -17,7 +17,11 @@ function escapeHtml(valor) {
 /**
  * @file pos.js
  * @description Controlador para el Punto de Venta (HU26, HU27, HU30, HU49).
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Jetzaly Josmery Tello Campos (Coach - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Diego Rafael Jiménez Trujano (The Peacemaker - Programador XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Alfonso Mendoza Vasquez (Doomsayer - Programador XP)
  */
 
 const API_BUSCAR_PRODUCTO = '/api/inventory/productos/buscar-pos';

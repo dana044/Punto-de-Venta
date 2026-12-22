@@ -1,6 +1,8 @@
 /**
  * @file employees.routes.js
  * @description Definición de rutas y endpoints para el alta de empleados (HU10) y administración de cuentas (HU04).
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 
 const express = require('express');

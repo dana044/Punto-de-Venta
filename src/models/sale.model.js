@@ -1,9 +1,12 @@
 /**
  * @file sale.model.js
  * @description Modelo de transacciones para el Punto de Venta (HU-25) y Reportes de Venta (HU-40).
- * @author Alfonso Mendoza Vásquez (Doomsayer)
- * @author Stephanie Elizdeth Hernández Prieto (HU-40: Reporte de Venta Mensual)
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Alfonso Mendoza Vásquez (Doomsayer - Programador XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Diego Rafael Jiménez Trujano (The Peacemaker - Programador XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+ * @version 3.2.0
  */
 const db = require('../config/db');
 

@@ -1,6 +1,10 @@
 /**
- * Punto de Venta UV — Vista de Inicio de Sesion.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @file login.js
+ * @description Lógica de inicio de sesión para la aplicación.
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Jetzaly Josmery Tello Campos (Coach - Programador XP)
  */
 
 /**

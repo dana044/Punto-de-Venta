@@ -3,7 +3,7 @@
  * @description Lógica de la pantalla pública de facturación SIMULADA (proyecto académico).
  * Paso 1: valida la compra contra el servidor. Paso 2: captura los datos fiscales y registra la solicitud.
  * No hay conexión con el SAT ni timbrado real.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 
 /** Rutas del backend (públicas). */

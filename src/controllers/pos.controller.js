@@ -1,7 +1,11 @@
 /**
  * @file pos.controller.js
  * @description Controlador del punto de venta, reportes analíticos de ventas (HU-40) e historial de ventas.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Jetzaly Josmery Tello Campos (Coach - Programadora XP)
+ * @author Diego Rafael Jiménez Trujano (The Peacemaker - Programador XP)
+ * @author Alfonso Mendoza Vásquez (Doomsayer - Programador XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 
 const bcrypt = require('bcryptjs');

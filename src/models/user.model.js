@@ -1,7 +1,9 @@
 /**
  * @file user.model.js
  * @description Modelo de usuarios/empleados adaptado a la 3FN (uso de rol_id).
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 
 const pool = require('../config/db.js');

@@ -2,8 +2,9 @@
  * @file supplier.model.js
  * @description Modelo de acceso a datos para la gestión y validación de distribuidores/proveedores (3FN).
  *              Se agrega la gestión de múltiples teléfonos y correos por distribuidor (tablas proveedor_telefonos y proveedor_correos).
- * @author Alfonso Mendoza Vásquez (Doomsayer / Programador XP)
- * @author Citlaly Morales Viveros (Cliente / Programador XP)
+ * @author Alfonso Mendoza Vásquez (Doomsayer - Programador XP)
+ * @author Citlaly Morales Viveros (Cliente - Programador XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
  */
 
 const db = require('../config/db');

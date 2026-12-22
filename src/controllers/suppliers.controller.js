@@ -2,8 +2,9 @@
  * @file suppliers.controller.js
  * @description Controlador para la gestión de proveedores (Adaptado a 3FN).
  *              Validación y normalización de múltiples teléfonos, correos y desglose de dirección.
- * @author Alfonso Mendoza Vásquez (Doomsayer / Programador XP)
- * @author Citlaly Morales Viveros (Cliente / Programador XP)
+ * @author Alfonso Mendoza Vásquez (Doomsayer - Programador XP)
+ * @author Citlaly Morales Viveros (Cliente - Programador XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
  */
 
 const SupplierModel = require('../models/supplier.model');

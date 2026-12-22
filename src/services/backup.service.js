@@ -2,6 +2,7 @@
  * @file backup.service.js
  * @description Servicio para la generación automática de copias de seguridad de la base de datos MySQL.
  * Garantiza la disponibilidad y recuperación de la información mediante volcados periódicos.
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
  */
 
 const { exec } = require('child_process');

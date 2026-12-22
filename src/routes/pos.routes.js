@@ -1,3 +1,13 @@
+/**
+ * @file pos.routes.js
+ * @description Rutas para el módulo de punto de venta
+ * @author Jetzaly Josmery Tello Campos (Coach - Programadora XP)
+ * @author Diego Rafael Jiménez Trujano (The Peacemaker - Programador XP)
+ * @author Alfonso Mendoza Vásquez (Doomsayer - Programador XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ */
+
 const express = require('express');
 const router = express.Router();
 const posController = require('../controllers/pos.controller.js');

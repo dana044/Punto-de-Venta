@@ -17,7 +17,8 @@ function escapeHtml(valor) {
 /**
  * @file historial-ventas.js
  * @description Gestión de auditoría de ventas por empleado, día y cancelaciones.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 
 document.addEventListener('DOMContentLoaded', () => {

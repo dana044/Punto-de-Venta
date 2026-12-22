@@ -3,7 +3,7 @@
  * @description Gestión de inactividad con modal de advertencia preventiva (HU-05).
  * Cierra automáticamente la sesión a los 5 minutos, mostrando una alerta visual
  * 60 segundos antes para permitir al usuario extender su turno.
- * @author Stephanie Elizdeth Hernández Prieto (Tracker / Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
  */
 
 (function () {

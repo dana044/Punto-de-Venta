@@ -1,3 +1,9 @@
+/**
+ * @file inventory.service.js
+ * @description Lógica del módulo de inventario: gestión de productos y distribuidores.
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+ */
+
 const Product = require('../models/product.model');
 
 const crearProducto = async (data) => {

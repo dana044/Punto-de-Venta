@@ -1,6 +1,9 @@
 /**
  * @file lotes.routes.js
  * @description Rutas del API para la gestión de lotes.
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @version 1.1.0
  */
 const express = require('express');
 const router = express.Router();

@@ -1,7 +1,9 @@
 /**
  * @file alerts.controller.js
  * @description Controlador de las alertas automáticas de stock bajo (umbral fijo).
- * @author Jetzaly Josmery Tello Campos
+ * @author Jetzaly Josmery Tello Campos (Coach - Programador XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @version 2.2.0
  */
 
 const alertsModel = require('../models/alerts.model.js');

@@ -2,8 +2,12 @@
  * Punto de Venta - Configuración Central de Express.
  * Archivo principal donde se registran los middlewares, se configuran las 
  * vistas estáticas y se montan las rutas de la API del sistema.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
- * @author Stephanie Elizdeth Hernández Prieto (HU-40: Reporte Mensual de Ventas)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+ * @author Jetzaly Josmery Tello Campos (Coach - Programadora XP)
+ * @author Alfonso Mendoza Vásquez (Doomsayer - Programador XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
  */
 const express = require('express');
 const path = require('path');

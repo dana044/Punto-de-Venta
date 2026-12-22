@@ -3,7 +3,7 @@
  * @description Lógica del módulo de facturación SIMULADA (proyecto académico).
  * Valida la compra (Paso 1) y registra la solicitud de facturación (Paso 2).
  * No genera UUID del SAT ni realiza timbrado fiscal real.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 const db = require('../config/db');
 const InvoiceModel = require('../models/invoice.model.js');

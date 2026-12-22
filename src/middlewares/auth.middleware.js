@@ -1,7 +1,11 @@
 /**
  * @file auth.middleware.js
  * @description Middleware de autenticación con JWT, verificación de estado/rol en BD y autorización por rol (HU-43).
- */
+  * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+  * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+  * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+  * @version 1.2.0
+  */
 
 const jwt = require('jsonwebtoken');
 const { getUserById } = require('../models/user.model.js');

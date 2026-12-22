@@ -1,7 +1,8 @@
 /**
  * @file suppliers.routes.js
  * @description Rutas para la gestión de proveedores (HU-18, HU-19).
- * @author Alfonso Mendoza Vásquez (Doomsayer / Programador XP)
+ * @author Alfonso Mendoza Vásquez (Doomsayer - Programador XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 
 const express = require('express');

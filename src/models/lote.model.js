@@ -1,7 +1,8 @@
 /**
  * @file lote.model.js
  * @description Modelo de persistencia para los lotes de productos (Control de almacén y FEFO).
- * @author Dana Carmona
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @version 1.0.0
  */
 
 const db = require('../config/db.js');

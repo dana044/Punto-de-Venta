@@ -1,7 +1,11 @@
 /**
  * @file inventory.routes.js
  * @description Definición de rutas y endpoints para el módulo de catálogo de inventario y distribuidores.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Diego Rafael Jiménez Trujano (The Peacemaker - Programador XP)
  */
 
 const express = require('express');

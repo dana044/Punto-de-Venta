@@ -17,7 +17,10 @@ function escapeHtml(valor) {
 /**
  * @file empleado.js
  * @description Controlador del lado del cliente para la gestion y registro de empleados.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
  */
 
 const API_EMPLEADOS = '/api/employees';

@@ -1,7 +1,9 @@
 /**
  * @file employees.controller.js
  * @description Controlador para el alta de empleados y sus credenciales de acceso y administración de cuentas.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
  */
 
 const bcrypt = require('bcryptjs');

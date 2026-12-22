@@ -3,7 +3,7 @@
  * @description Reglas de validación del módulo de facturación SIMULADA (proyecto académico).
  * Son funciones puras (no usan base de datos) para poder probarlas de forma aislada.
  * IMPORTANTE: no hay conexión con el SAT ni timbrado CFDI real.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 
 /** Antigüedad máxima (en días) que puede tener una compra para poder facturarse. */

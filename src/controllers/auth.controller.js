@@ -1,7 +1,9 @@
 /**
  * @file auth.controller.js
  * @description Controlador de Autenticación adaptado a 3FN con bcryptjs (HU-42) y JWT (HU-43).
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
  */
 
 const bcrypt = require('bcryptjs');

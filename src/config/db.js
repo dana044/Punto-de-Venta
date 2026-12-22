@@ -1,9 +1,10 @@
 /**
- * Conexión a la base de datos MySQL.
- * Usamos un "pool" en vez de una sola conexión: mysql2 abre y reutiliza
- * varias conexiones automáticamente, así no se cae el servidor si dos
- * peticiones llegan al mismo tiempo (ej. dos cajeros cobrando a la vez).
+ * @file db.js
+ * @description Configuración de la conexión a la base de datos MySQL.
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @version 1.1.0
  */
+
 const mysql = require('mysql2/promise');
 require('dotenv').config();
 

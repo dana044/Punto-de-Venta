@@ -3,7 +3,10 @@
  * @description Controlador del lado del cliente para la gestion de inventario y proveedores.
  * Administra el control de acceso, sesion por inactividad, despliegue de menu por rol,
  * catalogo de productos y asociacion con distribuidores.
- * @author Citlaly Morales Viveros (Cliente / Programador XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
  */
 
 const API_PRODUCTOS = '/api/inventory/productos';

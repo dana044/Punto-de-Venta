@@ -2,7 +2,8 @@
  * @file perfil.js
  * @description Renderizado global del perfil y avatar del usuario en el sidebar.
  * Asigna dinámicamente la imagen, nombre y rol según la sesión activa en localStorage.
- * @author Stephanie Elizdeth Hernández Prieto (Tracker / Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 (function () {
   function inicializarPerfilSidebar() {

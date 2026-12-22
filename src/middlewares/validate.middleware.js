@@ -1,7 +1,11 @@
 /**
  * @file validate.middleware.js
  * @description Interceptores para la validacion de integridad de datos de entrada (Adaptado a 3FN).
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Jetzaly Josmery Tello Campos (Coach - Programadora XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 
 /**

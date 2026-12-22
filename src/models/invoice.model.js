@@ -2,7 +2,8 @@
  * @file invoice.model.js
  * @description Modelo del módulo de facturación SIMULADA: consulta de ventas por folio de
  * facturación y registro de la solicitud. No hay timbrado ni conexión con el SAT.
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @version 1.0.0
  */
 const db = require('../config/db');
 

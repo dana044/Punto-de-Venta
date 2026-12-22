@@ -5,8 +5,10 @@
  * solo muestra el banner; ya no hay configuración por producto.
  * El banner muestra únicamente el total de productos con stock bajo; el detalle
  * se consulta en inventario con el botón "Ver stock bajo".
- * @author Jetzaly Josmery Tello Campos (Coach / Programador XP)
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
+ * @author Jetzaly Josmery Tello Campos (Coach - Programador XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @version 2.2.0
  */
 
 document.addEventListener('DOMContentLoaded', () => {

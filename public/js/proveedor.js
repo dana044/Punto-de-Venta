@@ -2,9 +2,10 @@
  * @file proveedor.js
  * @description Lógica del cliente para el consumo de la API de Proveedores.
  *              Alta/edición dinámica de múltiples teléfonos y correos por distribuidor.
- * @author Alfonso Mendoza Vasquez (Programador XP)
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
- * @author Stephanie Elizdeth Hernández Prieto (Tracker / Integración de Roles HU-03)
+ * @author Alfonso Mendoza Vasquez (Doomsayer - Programador XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
  */
 
 document.addEventListener('DOMContentLoaded', () => {

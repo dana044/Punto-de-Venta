@@ -2,9 +2,11 @@
  * @file product.model.js
  * @description Modelo de persistencia y catálogo conectado a base de datos MySQL para productos y distribuidores.
  * Implementa transacciones atómicas sobre el pool de conexiones y cumple con la 3FN.
- * @author Stephanie Elizdeth Hernández Prieto (Tracker / Programadora XP)
- * @author Citlaly Morales Viveros (Cliente / Programadora XP)
- * @author Diego Rafael Jiménez Trujano (Programador XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Diego Rafael Jiménez Trujano (The Peacemaker - Programador XP)
  */
 
 const db = require('../config/db.js');

@@ -1,3 +1,12 @@
+/**
+ * @file server.js
+ * @description Punto de entrada principal del servidor HTTP.
+ * Inicializa la aplicación Express y arranca los servicios programados en segundo plano.
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @author Stephanie Elizdeth Hernández Prieto (Manager - Programadora XP)
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
+ */
 // Punto de entrada principal que arranca el servidor HTTP
 const app = require('./src/app');
 const db = require('./src/config/db');

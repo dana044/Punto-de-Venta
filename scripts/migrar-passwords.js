@@ -3,6 +3,7 @@
  * @description Script único e idempotente para migrar contraseñas existentes
  *              de texto plano a hashes bcrypt en la tabla `usuarios` (HU-42).
  *              Uso: node scripts/migrar-passwords.js
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
  */
 
 const path = require('path');

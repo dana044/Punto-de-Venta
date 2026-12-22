@@ -1,7 +1,10 @@
 /**
  * @file alerts.model.js
  * @description Modelo para las alertas automáticas de stock bajo.
- * @author Jetzaly Josmery Tello Campos
+ * @author Jetzaly Josmery Tello Campos (Coach - Programador XP)
+ * @author Dana Carmona Santamaria (Tracker - Programadora XP)
+ * @author Citlaly Morales Viveros (Cliente - Programadora XP)
+ * @version 2.2.0
  */
 
 const db = require('../config/db.js');

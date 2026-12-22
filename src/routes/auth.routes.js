@@ -1,6 +1,7 @@
 /**
- * Punto de Venta UV - Rutas de Autenticación.
- * Define los endpoints para el control de acceso de los usuarios.
+ * @field auth.routes.js
+ * @description Define los endpoints para el control de acceso de los usuarios.
+ * @author Camila Mariné Crespo Zurita (Tester - Programadora XP)
  */
 const express = require('express');
 const router = express.Router();
