@@ -1,4 +1,20 @@
 /**
+ * Escapa caracteres HTML para insertar datos de la API en plantillas innerHTML.
+ *
+ * @function escapeHtml
+ * @param {*} valor - Valor a escapar.
+ * @returns {string} Texto seguro para insertarse como HTML.
+ */
+function escapeHtml(valor) {
+  return String(valor ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
  * @file pos.js
  * @description Controlador para el Punto de Venta (HU26, HU27, HU30, HU49).
  * @author Citlaly Morales Viveros (Cliente / Programadora XP)
@@ -135,16 +151,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
       // 2. INYECCIÓN CRÍTICA: La llave secreta del equipo para pasar el middleware
-      if (typeof userRole !== 'undefined') {
-        headers['x-user-role'] = userRole;
-      } else {
-        headers['x-user-role'] = localStorage.getItem('role') || 'administrador';
-      }
-
       const response = await fetch('/api/pos/abrir', {
         method: 'POST',
         headers: headers,
-        body: JSON.stringify({ empleado_id: 1 })
       });
 
       const data = await response.json();
@@ -324,6 +333,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- ELIMINAR POR CANTIDAD CON AUTORIZACIÓN DEL ADMINISTRADOR ---
 
   const modalQuitar = document.getElementById('modalQuitar');
+  const grupoAdminQuitar = document.getElementById('grupoAdminQuitar');
+  const selectAdminQuitar = document.getElementById('selectAdminQuitar');
   const quitarNombre = document.getElementById('quitarNombre');
   const quitarEnCarrito = document.getElementById('quitarEnCarrito');
   const inputQuitarCantidad = document.getElementById('inputQuitarCantidad');
@@ -352,8 +363,52 @@ document.addEventListener('DOMContentLoaded', () => {
     errQuitar.hidden = true;
     btnConfirmarQuitar.disabled = false;
     modalQuitar.classList.remove('modal--hidden');
+    cargarAdministradoresQuitar();
     inputQuitarCantidad.focus();
     inputQuitarCantidad.select();
+  }
+
+  /**
+   * Carga los administradores activos en el selector de autorización (Opción 1A).
+   * Para un cajero muestra el selector y preselecciona si solo hay un administrador.
+   * Para un administrador en sesión oculta el selector: solo pide su propia contraseña.
+   *
+   * @async
+   * @function cargarAdministradoresQuitar
+   * @returns {Promise<void>}
+   */
+  async function cargarAdministradoresQuitar() {
+    if (userRole === 'administrador') {
+      grupoAdminQuitar.hidden = true;
+      return;
+    }
+
+    grupoAdminQuitar.hidden = false;
+    selectAdminQuitar.innerHTML = '';
+    const opcionVacia = document.createElement('option');
+    opcionVacia.value = '';
+    opcionVacia.textContent = 'Selecciona un administrador';
+    selectAdminQuitar.appendChild(opcionVacia);
+
+    try {
+      const res = await fetch('/api/pos/administradores-activos', { headers: { 'Authorization': `Bearer ${token}` } });
+      if (manejarNoAutenticado(res)) return;
+
+      const data = await res.json().catch(() => ({}));
+      const administradores = data.administradores || [];
+      administradores.forEach((admin) => {
+        const opcion = document.createElement('option');
+        opcion.value = String(admin.id);
+        opcion.textContent = admin.nombreCompleto;
+        selectAdminQuitar.appendChild(opcion);
+      });
+
+      if (administradores.length === 1) {
+        selectAdminQuitar.value = String(administradores[0].id);
+      }
+    } catch (err) {
+      console.error('Error cargando administradores:', err);
+    }
   }
 
   function cerrarModalQuitar() {
@@ -408,13 +463,23 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    const cuerpo = { contrasena };
+    if (userRole !== 'administrador') {
+      if (!selectAdminQuitar.value) {
+        mostrarErrorQuitar('Selecciona el administrador que autoriza.');
+        selectAdminQuitar.focus();
+        return;
+      }
+      cuerpo.adminId = Number(selectAdminQuitar.value);
+    }
+
     btnConfirmarQuitar.disabled = true;
 
     try {
       const res = await fetch(API_AUTORIZAR_ELIMINACION, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ contrasena })
+        body: JSON.stringify(cuerpo)
       });
       const data = await res.json().catch(() => ({}));
 
@@ -489,7 +554,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const etiquetaDesc = item.descuentoTipo === 'porcentaje' ? `${item.descuentoValor}%` : `$${item.descuentoValor.toFixed(2)}`;
       return `
         <tr>
-          <td>${item.productoNombre}</td>
+          <td>${escapeHtml(item.productoNombre)}</td>
           <td>${item.cantidad}</td>
           <td>$${item.precioUnitario.toFixed(2)}</td>
           <td>${etiquetaDesc} (-$${item.descuentoLinea.toFixed(2)})</td>
@@ -656,7 +721,7 @@ document.addEventListener('DOMContentLoaded', () => {
     tbody.innerHTML = items.map(item => `
           <tr>
               <td>${item.cantidad}</td>
-              <td>${item.productoNombre}</td>
+              <td>${escapeHtml(item.productoNombre)}</td>
               <!-- 4. CORRECCIÓN DOOMSAYER: Fallback de seguridad para evitar TypeError -->
               <td style="text-align: right;">$${(item.totalLinea || 0).toFixed(2)}</td>
           </tr>

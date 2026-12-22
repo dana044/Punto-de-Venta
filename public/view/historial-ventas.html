@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,6 +12,7 @@
   <link rel="stylesheet" href="/css/05-modals.css" />
   <link rel="stylesheet" href="/css/06-tables.css" />
 </head>
+
 <body>
   <div class="app-container">
     <aside class="sidebar">
@@ -29,7 +31,8 @@
         <li id="menuRecepcion" hidden><a href="/recepcion" class="sidebar__link">Recepción / Pedidos</a></li>
         <li id="menuProveedores" hidden><a href="/proveedores" class="sidebar__link">Proveedores</a></li>
         <li id="menuReportes" hidden><a href="/reportes" class="sidebar__link">Reportes</a></li>
-        <li id="menuHistorialVentas" hidden><a href="/historial-ventas" class="sidebar__link sidebar__link--active">Historial de Ventas</a></li>
+        <li id="menuHistorialVentas" hidden><a href="/historial-ventas"
+            class="sidebar__link sidebar__link--active">Historial de Ventas</a></li>
         <li><a href="#" id="btnLogout" class="sidebar__link">Cerrar Sesión</a></li>
       </ul>
     </aside>
@@ -93,7 +96,8 @@
       <header class="stepped-card__header">
         <div>
           <strong>Cancelación de Venta</strong>
-          <p class="text-muted" style="font-size: 0.85rem; margin-top: 0.15rem;">Autorización requerida del Administrador</p>
+          <p class="text-muted" style="font-size: 0.85rem; margin-top: 0.15rem;">Autorización requerida del
+            Administrador</p>
         </div>
         <button type="button" id="btnCerrarModalCancel" class="btn-close-modal">&times;</button>
       </header>
@@ -106,18 +110,27 @@
         <div style="padding: 1.5rem;">
           <div class="form-group">
             <label class="form-label">Folio de la Venta</label>
-            <input type="text" id="cancelarFolio" class="form-input" disabled style="background-color: #F8FAFC; font-weight: bold;" />
+            <input type="text" id="cancelarFolio" class="form-input" disabled
+              style="background-color: #F8FAFC; font-weight: bold;" />
           </div>
 
           <div class="form-group">
             <label class="form-label" for="cancelarMotivo">Motivo de la cancelación *</label>
-            <textarea id="cancelarMotivo" class="form-input" rows="2" placeholder="Explica detalladamente por qué se cancela la transacción..." required></textarea>
+            <textarea id="cancelarMotivo" class="form-input" rows="2"
+              placeholder="Explica detalladamente por qué se cancela la transacción..." required></textarea>
+          </div>
+
+          <div class="form-group" id="grupoAdminCancelar" hidden>
+            <label class="form-label" for="selAdminCancelar">Administrador que autoriza *</label>
+            <select id="selAdminCancelar" class="form-select" style="width: 100%;"></select>
           </div>
 
           <div class="form-group" style="margin-bottom: 0;">
             <label class="form-label" for="adminPassword">Contraseña del Administrador *</label>
-            <input type="password" id="adminPassword" class="form-input" placeholder="Ingresa la contraseña para autorizar" required />
-            <small class="text-muted">Se exige la contraseña del administrador para regresar la mercancía al mostrador.</small>
+            <input type="password" id="adminPassword" class="form-input"
+              placeholder="Ingresa la contraseña para autorizar" required />
+            <small class="text-muted">Se exige la contraseña del administrador para regresar la mercancía al
+              mostrador.</small>
           </div>
         </div>
 
@@ -133,4 +146,5 @@
   <script src="/js/perfil.js"></script>
   <script src="/js/inactividad.js"></script>
 </body>
+
 </html>

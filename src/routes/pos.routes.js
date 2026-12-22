@@ -68,7 +68,7 @@ router.post(
 router.post(
     '/ventas/:id/autorizar-cancelacion',
     verificarToken,
-    permitirRoles('administrador'),
+    permitirRoles('cajero', 'administrador'),
     posController.aprobarCancelacionVenta
 );
 
@@ -77,6 +77,12 @@ router.post(
     verificarToken,
     permitirRoles('cajero', 'administrador'),
     posController.autorizarEliminacion
+);
+router.get(
+    '/administradores-activos',
+    verificarToken,
+    permitirRoles('cajero', 'administrador'),
+    posController.listarAdministradoresActivos
 );
 router.get(
     '/catalogo/categorias',

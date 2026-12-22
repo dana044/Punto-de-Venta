@@ -1,4 +1,20 @@
 /**
+ * Escapa caracteres HTML para insertar datos de la API en plantillas innerHTML.
+ *
+ * @function escapeHtml
+ * @param {*} valor - Valor a escapar.
+ * @returns {string} Texto seguro para insertarse como HTML.
+ */
+function escapeHtml(valor) {
+  return String(valor ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
  * @file empleado.js
  * @description Controlador del lado del cliente para la gestion y registro de empleados.
  * @author Citlaly Morales Viveros (Cliente / Programadora XP)
@@ -215,10 +231,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       tr.innerHTML = `
         <td style="${opacityStyle}">
-          <strong>${emp.nombreCompleto}</strong>
+          <strong>${escapeHtml(emp.nombreCompleto)}</strong>
         </td>
-        <td style="${opacityStyle}">${emp.correo}</td>
-        <td style="${opacityStyle}"><strong>${emp.role}</strong></td>
+        <td style="${opacityStyle}">${escapeHtml(emp.correo)}</td>
+        <td style="${opacityStyle}"><strong>${escapeHtml(emp.role)}</strong></td>
         <td>
           <span class="badge ${activo ? 'badge--success' : 'badge--danger'}">
             ${activo ? 'Activo' : 'Inactivo'}

@@ -1,20 +1,31 @@
 /**
  * @file employees.controller.js
  * @description Controlador para el alta de empleados y sus credenciales de acceso y administración de cuentas.
+ * @author Citlaly Morales Viveros (Cliente / Programadora XP)
  */
 
 const bcrypt = require('bcryptjs');
 const {
   createUser,
   getAllUsers,
-  findByCorreoYRol,
+  findUsuarioPorCorreo,
   getUserById,
+  getUserAuthById,
   updateUser,
   setUserActivo,
   deleteUser
 } = require('../models/user.model.js');
 
 const SALT_ROUNDS = 10;
+
+/**
+ * Indica si un error de MySQL corresponde a una violación de la restricción UNIQUE del correo.
+ *
+ * @function esCorreoDuplicadoBD
+ * @param {Error} error - Error capturado al ejecutar la consulta.
+ * @returns {boolean} True si el error es ER_DUP_ENTRY (errno 1062).
+ */
+const esCorreoDuplicadoBD = (error) => Boolean(error) && (error.code === 'ER_DUP_ENTRY' || error.errno === 1062);
 
 /**
  * Registra un nuevo empleado vinculando su nombre, puesto y credenciales
@@ -29,9 +40,10 @@ const SALT_ROUNDS = 10;
 const registrarEmpleado = async (req, res) => {
   const { nombreCompleto, correo, role, rol, password } = req.body;
   const rolFinal = role || rol;
+  const correoLimpio = typeof correo === 'string' ? correo.trim().toLowerCase() : '';
 
   try {
-    if (!nombreCompleto || !correo || !rolFinal || typeof password !== 'string' || !password.trim()) {
+    if (!nombreCompleto || !correoLimpio || !rolFinal || typeof password !== 'string' || !password.trim()) {
       return res.status(400).json({
         mensaje: 'Falta información. Debes completar nombre completo, correo, rol y contraseña.'
       });
@@ -40,16 +52,17 @@ const registrarEmpleado = async (req, res) => {
     const diccionarioRoles = { 'administrador': 1, 'cajero': 2, 'almacenista': 3 };
     const idRolNumerico = diccionarioRoles[rolFinal] || 2;
 
-    const correoDuplicado = await findByCorreoYRol(correo, idRolNumerico);
+    // El correo es único en todo el sistema, sin distinguir el rol.
+    const correoDuplicado = await findUsuarioPorCorreo(correoLimpio);
     if (correoDuplicado) {
-      return res.status(409).json({ mensaje: 'Ese correo ya está en uso con ese rol. Usa un correo diferente.' });
+      return res.status(409).json({ mensaje: 'Ese correo ya está registrado en el sistema. Usa un correo diferente.' });
     }
 
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
     const nuevoEmpleado = await createUser({
       nombreCompleto,
-      correo,
+      correo: correoLimpio,
       password: passwordHash,
       rolId: idRolNumerico,
     });
@@ -61,6 +74,9 @@ const registrarEmpleado = async (req, res) => {
       empleado: empleadoParaCliente
     });
   } catch (error) {
+    if (esCorreoDuplicadoBD(error)) {
+      return res.status(409).json({ mensaje: 'Ese correo ya está registrado en el sistema. Usa un correo diferente.' });
+    }
     console.error('Error al registrar empleado:', error);
     return res.status(500).json({ mensaje: 'Ocurrió un error al registrar el empleado.' });
   }
@@ -104,6 +120,7 @@ const actualizarEmpleado = async (req, res) => {
   const { id } = req.params;
   const { nombreCompleto, correo, role, rol, password, oldPassword } = req.body;
   const rolFinal = role || rol;
+  const correoLimpio = typeof correo === 'string' ? correo.trim().toLowerCase() : correo;
 
   const diccionarioRoles = { 'administrador': 1, 'cajero': 2, 'almacenista': 3 };
   const IdRolNumerico = diccionarioRoles[rolFinal] || 2;
@@ -118,9 +135,12 @@ const actualizarEmpleado = async (req, res) => {
       return res.status(404).json({ mensaje: 'El empleado no existe.' });
     }
 
-    const correoDuplicado = await findByCorreoYRol(correo, IdRolNumerico, id);
-    if (correoDuplicado) {
-      return res.status(409).json({ mensaje: 'Ese correo ya está en uso con ese rol. Usa un correo diferente.' });
+    // El correo es único en todo el sistema, excluyendo al propio empleado.
+    if (typeof correoLimpio === 'string' && correoLimpio) {
+      const correoDuplicado = await findUsuarioPorCorreo(correoLimpio, id);
+      if (correoDuplicado) {
+        return res.status(409).json({ mensaje: 'Ese correo ya está registrado en el sistema. Usa un correo diferente.' });
+      }
     }
 
     if (password !== undefined && password !== null && password !== '' && typeof password !== 'string') {
@@ -139,7 +159,10 @@ const actualizarEmpleado = async (req, res) => {
           return res.status(400).json({ mensaje: 'Debes proporcionar la contraseña anterior para hacer el cambio.' });
         }
 
-        const oldPasswordValida = await bcrypt.compare(oldPassword, empleadoExiste.password);
+        // El hash se consulta solo para comparar; nunca se devuelve en la respuesta.
+        const empleadoConHash = await getUserAuthById(id);
+        const oldPasswordValida = Boolean(empleadoConHash && empleadoConHash.password)
+          && await bcrypt.compare(oldPassword, empleadoConHash.password);
         if (!oldPasswordValida) {
           return res.status(401).json({ mensaje: 'La contraseña anterior ingresada es incorrecta.' });
         }
@@ -156,7 +179,7 @@ const actualizarEmpleado = async (req, res) => {
 
     const empleadoActualizado = await updateUser(id, {
       nombreCompleto,
-      correo,
+      correo: correoLimpio,
       rolId: IdRolNumerico,
       password: passwordHash
     });
@@ -167,6 +190,9 @@ const actualizarEmpleado = async (req, res) => {
       empleado: empleadoParaCliente
     });
   } catch (error) {
+    if (esCorreoDuplicadoBD(error)) {
+      return res.status(409).json({ mensaje: 'Ese correo ya está registrado en el sistema. Usa un correo diferente.' });
+    }
     console.error('Error al actualizar empleado:', error);
     return res.status(500).json({ mensaje: 'Ocurrió un error al actualizar el empleado.' });
   }

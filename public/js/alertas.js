@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!panelAlertas) return;
 
-  const userRole = localStorage.getItem('userRole');
+  const token = localStorage.getItem('token');
 
   window.cargarAlertas = cargarAlertas;
   window.cargarAlertasCaducidad = cargarAlertasCaducidad;
@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
    */
   async function cargarAlertas() {
     try {
-      const res = await fetch('/api/alerts', { headers: { 'x-user-role': userRole } });
+      const res = await fetch('/api/alerts', { headers: { 'Authorization': `Bearer ${token}` } });
       const data = await res.json();
 
       if (!res.ok || !data.alertas || data.alertas.length === 0) {
@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!panelAlertasCaducidad) return; // Esta pantalla no tiene el panel, no hacemos nada.
 
     try {
-      const res = await fetch('/api/alerts/caducidad', { headers: { 'x-user-role': userRole } });
+      const res = await fetch('/api/alerts/caducidad', { headers: { 'Authorization': `Bearer ${token}` } });
       const data = await res.json();
 
       if (!res.ok || !data.alertas || data.alertas.length === 0) {

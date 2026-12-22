@@ -6,7 +6,7 @@
 
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { findUserByCorreo } = require('../models/user.model.js');
+const { findUserAuthByCorreo } = require('../models/user.model.js');
 const { obtenerJwtSecret, obtenerJwtExpiresIn } = require('../middlewares/auth.middleware.js');
 
 /**
@@ -28,7 +28,7 @@ const login = async (req, res) => {
   }
 
   try {
-    const user = await findUserByCorreo(correoLimpio);
+    const user = await findUserAuthByCorreo(correoLimpio);
 
     if (!user || !user.password) {
       return res.status(401).json({ mensaje: 'Correo o contraseña incorrectos.' });
