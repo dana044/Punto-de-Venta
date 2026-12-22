@@ -16,10 +16,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const botonMostrarContrasena = document.getElementById("togglePassword");
   const botonEnviar = document.getElementById("submitBtn");
   const cajaError = document.getElementById("loginError");
-  const tarjetasRol = document.querySelectorAll(".payment-card");
 
   inicializarAlternarContrasena();
-  inicializarSeleccionRol();
   inicializarEnvioFormulario();
 
   /**
@@ -41,28 +39,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /**
-   * Sincroniza la tarjeta de rol (Administrador / Cajero /
-   * Almacenista) que el usuario selecciona: aplica la clase
-   * visual .payment-card--active a la tarjeta activa, quitandola
-   * de las demas.
-   * @returns {void}
-   */
-  function inicializarSeleccionRol() {
-    tarjetasRol.forEach((tarjeta) => {
-      const entradaRadio = tarjeta.querySelector("input[type=radio]");
-
-      entradaRadio.addEventListener("change", () => {
-        /** Limpia el estado visual de todas las tarjetas antes de marcar la nueva seleccion. */
-        tarjetasRol.forEach((otraTarjeta) => {
-          otraTarjeta.classList.remove("payment-card--active");
-        });
-
-        tarjeta.classList.add("payment-card--active");
-      });
-    });
-  }
-
-  /**
    * Controla el envio del formulario: valida los campos, bloquea
    * el boton mientras se espera respuesta del servidor, y traduce
    * el resultado (exito o error de credenciales) en
@@ -76,7 +52,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const usuario = entradaCorreo.value.trim();
       const contrasena = entradaContrasena.value;
-      const rol = formulario.querySelector("input[name=role]:checked")?.value;
 
       const mensajeValidacion = validar(usuario, contrasena);
       if (mensajeValidacion) {
@@ -87,7 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
       establecerCargando(true);
 
       try {
-        const resultado = await intentarInicioSesion({ usuario, contrasena, rol });
+        const resultado = await intentarInicioSesion({ usuario, contrasena });
         manejarRespuestaInicioSesion(resultado);
       } catch (error) {
         /** Cubre tanto credenciales incorrectas (respuesta del servidor) como errores de red, por ejemplo si el endpoint aun no existe. */
@@ -123,14 +98,14 @@ document.addEventListener("DOMContentLoaded", () => {
    * de error (por ejemplo 401 por credenciales invalidas), lanza
    * un error con el mensaje que debe mostrarse al usuario, tal
    * como lo pide el criterio de aceptacion de HU01.
-   * @param {{usuario: string, contrasena: string, rol: string|undefined}} credenciales
+   * @param {{usuario: string, contrasena: string}} credenciales
    * @returns {Promise<Object>} Datos devueltos por el backend (por ejemplo el token JWT).
    */
-  async function intentarInicioSesion({ usuario, contrasena, rol }) {
+  async function intentarInicioSesion({ usuario, contrasena }) {
     const respuesta = await fetch(RUTA_INICIO_SESION, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ correo: usuario, contrasena, rol }),
+      body: JSON.stringify({ correo: usuario, contrasena }),
     });
 
     let datos = {};
@@ -148,14 +123,31 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /**
-    * Procesa una respuesta exitosa de inicio de sesión, guarda las credenciales
-    * y redirige a la pantalla correspondiente según el rol.
-    * @param {Object} datos - Respuesta del backend con los datos de sesión.
-    * @param {string} datos.token - JWT o token temporal de sesión.
-    * @param {Object} datos.usuario - Información del usuario (id, username, role).
-    * @returns {void}
-    */
+   * Procesa una respuesta exitosa de inicio de sesión, guarda las credenciales
+   * y redirige a la pantalla correspondiente según el rol devuelto por el servidor.
+   * @param {Object} datos - Respuesta del backend con los datos de sesión.
+   * @param {string} datos.token - Token JWT de sesión.
+   * @param {Object} datos.usuario - Información del usuario (id, nombre, correo, rolId, role).
+   * @returns {void}
+   */
   function manejarRespuestaInicioSesion(datos) {
+    if (!datos || !datos.token || !datos.usuario || !datos.usuario.role) {
+      mostrarError("No se recibió una sesión válida del servidor.");
+      return;
+    }
+
+    const rutasPorRol = {
+      administrador: "/empleados",
+      cajero: "/pos",
+      almacenista: "/inventario",
+    };
+
+    const rutaDestino = rutasPorRol[datos.usuario.role];
+    if (!rutaDestino) {
+      mostrarError("Rol no reconocido en el sistema.");
+      return;
+    }
+
     localStorage.setItem("token", datos.token);
     localStorage.setItem("userRole", datos.usuario.role);
     /** Nombre del usuario, se muestra en los reportes impresos (si no viene, se usa el correo). */
@@ -163,19 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
     /** Id del usuario en sesión */
     localStorage.setItem("userId", datos.usuario.id);
 
-    switch (datos.usuario.role) {
-      case 'administrador':
-        window.location.href = "/empleados";
-        break;
-      case 'cajero':
-        window.location.href = "/pos";
-        break;
-      case 'almacenista':
-        window.location.href = "/inventario";
-        break;
-      default:
-        mostrarError("Rol no reconocido en el sistema.");
-    }
+    window.location.href = rutaDestino;
   }
 
   /**

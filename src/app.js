@@ -7,6 +7,7 @@
  */
 const express = require('express');
 const path = require('path');
+const { verificarToken } = require('./middlewares/auth.middleware.js');
 
 const app = express();
 
@@ -41,19 +42,19 @@ const invoiceRoutes = require('./routes/invoice.routes.js');
 /** Montaje de la ruta base para autenticación. */
 app.use('/api/auth', authRoutes);
 /** Montaje de la ruta base para inventario. */
-app.use('/api/inventory', inventoryRoutes);
+app.use('/api/inventory', verificarToken, inventoryRoutes);
 /** Montaje de la ruta base para recepción de mercancía (HU-14). */
-app.use('/api/receiving', receivingRoutes);
+app.use('/api/receiving', verificarToken, receivingRoutes);
 /** Montaje de la ruta base para el punto de venta (HU-27: cálculo de totales). */
-app.use('/api/pos', posRoutes);
+app.use('/api/pos', verificarToken, posRoutes);
 /** Montaje de la ruta base para empleados. */
-app.use('/api/employees', employeesRoutes);
+app.use('/api/employees', verificarToken, employeesRoutes);
 /** Montaje de la ruta base para proveedores. (HU-18, HU-19) */
-app.use('/api/suppliers', suppliersRoutes);
+app.use('/api/suppliers', verificarToken, suppliersRoutes);
 /** Montaje de la ruta para lotes dentro de inventario */
-app.use('/api/inventory', lotesRoutes);
+app.use('/api/inventory', verificarToken, lotesRoutes);
 /** Montaje de la ruta para alertas de poco inventario para almacén y para mostrador */
-app.use('/api/alerts', alertsRoutes);
+app.use('/api/alerts', verificarToken, alertsRoutes);
 /** Montaje de la ruta base del módulo de facturación simulada (rutas públicas para el cliente). */
 app.use('/api/facturacion', invoiceRoutes);
 

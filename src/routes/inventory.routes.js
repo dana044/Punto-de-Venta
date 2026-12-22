@@ -7,7 +7,7 @@
 const express = require('express');
 const router = express.Router();
 const inventoryController = require('../controllers/inventory.controller.js');
-const { permitirRoles } = require('../middlewares/auth.middleware.js');
+const { verificarToken, permitirRoles } = require('../middlewares/auth.middleware.js');
 
 /**
  * Ruta para buscar un producto por código de barras o nombre para el POS (HU-26 y HU-49).
@@ -15,21 +15,38 @@ const { permitirRoles } = require('../middlewares/auth.middleware.js');
  * @name get/productos/buscar-pos
  * @route {GET} /api/inventory/productos/buscar-pos
  */
-router.get('/productos/buscar-pos', inventoryController.buscarProductoPOS);
+router.get(
+  '/productos/buscar-pos',
+  verificarToken,
+  permitirRoles('administrador', 'cajero'),
+  inventoryController.buscarProductoPOS
+);
 
 /**
  * Ruta para buscar y filtrar productos (General).
+ * Restringida a los roles 'administrador' y 'almacenista'.
  * @name get/productos/buscar
  * @route {GET} /api/inventory/productos/buscar
  */
-router.get('/productos/buscar', inventoryController.buscarProductos);
+router.get(
+  '/productos/buscar',
+  verificarToken,
+  permitirRoles('administrador', 'almacenista'),
+  inventoryController.buscarProductos
+);
 
 /**
  * Ruta para obtener los distribuidores disponibles para selección.
+ * Restringida a los roles 'administrador' y 'almacenista'.
  * @name get/proveedores
  * @route {GET} /api/inventory/proveedores
  */
-router.get('/proveedores', inventoryController.listarProveedores);
+router.get(
+  '/proveedores',
+  verificarToken,
+  permitirRoles('administrador', 'almacenista'),
+  inventoryController.listarProveedores
+);
 
 /**
  * Ruta para registrar un producto y asociar distribuidores.
@@ -39,16 +56,23 @@ router.get('/proveedores', inventoryController.listarProveedores);
  */
 router.post(
   '/productos',
+  verificarToken,
   permitirRoles('administrador', 'almacenista'),
   inventoryController.registrarProducto
 );
 
 /**
  * Ruta para consultar la totalidad de productos (general o filtrada).
+ * Restringida a los roles 'administrador' y 'almacenista'.
  * @name get/productos
  * @route {GET} /api/inventory/productos
  */
-router.get('/productos', inventoryController.getProducto);
+router.get(
+  '/productos',
+  verificarToken,
+  permitirRoles('administrador', 'almacenista'),
+  inventoryController.getProducto
+);
 
 /**
  * Ruta para gestionar la baja de un producto mediante archivado o desactivación.
@@ -58,6 +82,7 @@ router.get('/productos', inventoryController.getProducto);
  */
 router.patch(
   '/productos/:id/baja',
+  verificarToken,
   permitirRoles('administrador', 'almacenista'),
   inventoryController.bajaProducto
 );
@@ -71,6 +96,7 @@ router.patch(
  */
 router.put(
   '/productos/:id',
+  verificarToken,
   permitirRoles('administrador', 'almacenista'),
   inventoryController.actualizarProducto
 );
@@ -84,6 +110,7 @@ router.put(
  */
 router.put(
   '/productos/:id/lotes/:idLote/confirmar',
+  verificarToken,
   permitirRoles('administrador', 'almacenista'),
   inventoryController.confirmarLotePendiente
 );
@@ -97,16 +124,23 @@ router.put(
  */
 router.post(
   '/productos/:id/ajuste',
+  verificarToken,
   permitirRoles('administrador', 'almacenista'),
   inventoryController.registrarAjuste
 );
 
 /**
  * Ruta para consultar los lotes de almacén de un producto (orden FEFO).
+ * Restringida a los roles 'administrador' y 'almacenista'.
  * @name get/productos/:id/lotes
  * @route {GET} /api/inventory/productos/:id/lotes
  */
-router.get('/productos/:id/lotes', inventoryController.obtenerLotes);
+router.get(
+  '/productos/:id/lotes',
+  verificarToken,
+  permitirRoles('administrador', 'almacenista'),
+  inventoryController.obtenerLotes
+);
 
 /**
  * Ruta para agregar un lote al almacén (actualiza el stock de almacén).
@@ -116,6 +150,7 @@ router.get('/productos/:id/lotes', inventoryController.obtenerLotes);
  */
 router.post(
   '/productos/:id/lotes',
+  verificarToken,
   permitirRoles('administrador', 'almacenista'),
   inventoryController.crearLote
 );
@@ -128,6 +163,7 @@ router.post(
  */
 router.delete(
   '/productos/:id/lotes/:idLote',
+  verificarToken,
   permitirRoles('administrador', 'almacenista'),
   inventoryController.borrarLote
 );
@@ -136,12 +172,13 @@ router.delete(
  * Ruta para generar el reporte de productos con existencia menor a un límite.
  * Recibe en el query string el umbral (?limite=N) y la ubicación a evaluar
  * (?ubicacion=mostrador|almacen).
- * Restringida al rol 'administrador'.
+ * Restringida a los roles 'administrador' y 'almacenista'.
  * @name get/reportes/stock-bajo
  * @route {GET} /api/inventory/reportes/stock-bajo
  */
 router.get(
   '/reportes/stock-bajo',
+  verificarToken,
   permitirRoles('administrador', 'almacenista'),
   inventoryController.reporteStockBajo
 );

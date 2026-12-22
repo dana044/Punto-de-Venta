@@ -1,10 +1,10 @@
 {
   "name": "punto-de-venta",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Sistema web de punto de venta «La Number One»: inventario, proveedores, caja, facturación y reportes.",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test \"tests/*.test.js\"",
     "start": "node server.js"
   },
   "repository": {
@@ -20,13 +20,14 @@
   },
   "homepage": "https://github.com/dana044/Punto-de-Venta#readme",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.24.4",
     "node-cron": "^4.6.0"
   },
   "directories": {
     "test": "tests"
-  },
-  "devDependencies": {}
+  }
 }

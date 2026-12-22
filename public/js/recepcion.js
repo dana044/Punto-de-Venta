@@ -22,6 +22,16 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
+  function manejarNoAutenticado(res) {
+    if (res.status === 401) {
+      localStorage.clear();
+      alert('Tu sesión ha expirado. Inicia sesión nuevamente.');
+      window.location.href = '/login';
+      return true;
+    }
+    return false;
+  }
+
   function configurarMenuPorRol(rol) {
     // La visibilidad de accesos ahora es gobernada centralizadamente por perfil.js
   }
@@ -98,11 +108,23 @@ document.addEventListener('DOMContentLoaded', () => {
   async function cargarPedidosPendientes() {
     try {
       const res = await fetch(API_PEDIDOS, {
-        headers: { 'x-user-role': userRole, Authorization: `Bearer ${token}` }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
+
+      if (manejarNoAutenticado(res)) return;
+
       const data = await res.json();
 
-      if (!res.ok || !data.pedidos || data.pedidos.length === 0) {
+      if (!res.ok) {
+        pedidosContainer.innerHTML = '';
+        const spanError = document.createElement('span');
+        spanError.className = 'text-muted';
+        spanError.textContent = data.mensaje || 'No se pudieron obtener los pedidos.';
+        pedidosContainer.appendChild(spanError);
+        return;
+      }
+
+      if (!data.pedidos || data.pedidos.length === 0) {
         pedidosContainer.innerHTML = '<span class="text-muted">No hay pedidos pendientes de recibir.</span>';
         return;
       }
@@ -187,11 +209,12 @@ document.addEventListener('DOMContentLoaded', () => {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'x-user-role': userRole,
           'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({ estado })
       });
+
+      if (manejarNoAutenticado(res)) return;
 
       const data = await res.json();
 
@@ -209,12 +232,15 @@ document.addEventListener('DOMContentLoaded', () => {
   async function abrirModalRecepcion(folio) {
     try {
       const res = await fetch(`${API_PEDIDOS}/${folio}`, {
-        headers: { 'x-user-role': userRole }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
+
+      if (manejarNoAutenticado(res)) return;
+
       const data = await res.json();
 
       if (!res.ok || !data.pedido) {
-        mostrarAlerta('No se pudo cargar el detalle del pedido.', 'error');
+        mostrarAlerta(data.mensaje || 'No se pudo cargar el detalle del pedido.', 'error');
         return;
       }
 
@@ -292,10 +318,12 @@ document.addEventListener('DOMContentLoaded', () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-user-role': userRole
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({ items })
       });
+
+      if (manejarNoAutenticado(res)) return;
 
       const data = await res.json();
 
@@ -319,10 +347,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   async function cargarProveedoresNuevoPedido() {
     try {
-      const resProv = await fetch(API_PROVEEDORES, { headers: { 'x-user-role': userRole } });
+      const resProv = await fetch(API_PROVEEDORES, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (manejarNoAutenticado(resProv)) return;
+
       const dataProv = await resProv.json();
 
-      if (dataProv.proveedores) {
+      if (resProv.ok && dataProv.proveedores) {
         selectProveedorPedido.innerHTML = '<option value="">Selecciona un proveedor...</option>';
         dataProv.proveedores.forEach((p) => {
           selectProveedorPedido.innerHTML += `<option value="${p.id}">${p.nombre}</option>`;
@@ -343,8 +376,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const res = await fetch(`${API_PRODUCTOS_PROVEEDOR}/${proveedorId}/productos`, {
-        headers: { 'x-user-role': userRole }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
+
+      if (manejarNoAutenticado(res)) return;
+
       const data = await res.json();
 
       if (res.ok && Array.isArray(data.productos) && data.productos.length > 0) {
@@ -353,8 +389,10 @@ document.addEventListener('DOMContentLoaded', () => {
           selectProductoPedido.innerHTML += `<option value="${prod.id}" data-nombre="${prod.nombre}">${prod.nombre} (Stock mostrador: ${prod.stock_mostrador})</option>`;
         });
         selectProductoPedido.disabled = false;
-      } else {
+      } else if (res.ok) {
         selectProductoPedido.innerHTML = '<option value="">Este proveedor no tiene productos asignados</option>';
+      } else {
+        selectProductoPedido.innerHTML = '<option value="">Error al cargar productos</option>';
       }
     } catch (error) {
       selectProductoPedido.innerHTML = '<option value="">Error al cargar productos</option>';
@@ -510,10 +548,12 @@ document.addEventListener('DOMContentLoaded', () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-user-role': userRole
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify(payload)
       });
+
+      if (manejarNoAutenticado(res)) return;
 
       const data = await res.json();
 

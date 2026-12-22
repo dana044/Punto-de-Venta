@@ -60,10 +60,9 @@
         if (m) m.removeAttribute('hidden');
       });
     } else if (userRole === 'almacenista') {
-      // El almacenista solo accede a Inventario, Recepción, Proveedores y Reportes (Stock)
+      // El almacenista solo accede a Inventario, Recepción y Reportes (Stock)
       if (menus.menuInventario) menus.menuInventario.removeAttribute('hidden');
       if (menus.menuRecepcion) menus.menuRecepcion.removeAttribute('hidden');
-      if (menus.menuProveedores) menus.menuProveedores.removeAttribute('hidden');
       if (menus.menuReportes) menus.menuReportes.removeAttribute('hidden');
     } else if (userRole === 'cajero') {
       // El cajero solo accede al POS y a su propio Historial de Ventas

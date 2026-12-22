@@ -33,6 +33,22 @@ const db = require('../config/db.js');
  */
 
 /**
+ * Valida que el identificador de usuario responsable sea un entero positivo.
+ * Evita atribuir movimientos a un usuario por defecto cuando falta la sesión.
+ *
+ * @param {number|string} usuarioId - Identificador recibido del usuario en sesión.
+ * @returns {number} Identificador numérico validado.
+ * @throws {Error} Si el identificador es nulo, vacío, no entero o menor o igual a cero.
+ */
+const validarUsuarioId = (usuarioId) => {
+  const usuarioIdNum = Number(usuarioId);
+  if (!Number.isInteger(usuarioIdNum) || usuarioIdNum <= 0) {
+    throw new Error('Se requiere un ID de usuario válido para registrar el movimiento de inventario.');
+  }
+  return usuarioIdNum;
+};
+
+/**
  * Registra un producto en la base de datos y asocia sus distribuidores en una sola transacción.
  * En 3FN, se utilizan IDs para catálogos en lugar de cadenas de texto.
  *
@@ -340,11 +356,12 @@ const getLotesByProducto = async (productoId) => {
  * @param {number|string} loteId - Identificador del lote.
  * @param {number|string} productoId - Producto dueño del lote.
  * @param {string} fechaCaducidad - Fecha de expiración (YYYY-MM-DD).
- * @param {number} [usuarioId=1] - Usuario que confirma el lote.
+ * @param {number} usuarioId - Usuario en sesión que confirma el lote.
  * @returns {Promise<number>} Nuevo total de almacén obtenido de la vista.
- * @throws {Error} 'Lote no encontrado' o errores de base de datos.
+ * @throws {Error} 'Lote no encontrado', falta de usuarioId válido o errores de base de datos.
  */
-const confirmarLoteBD = async (loteId, productoId, fechaCaducidad, usuarioId = 1) => {
+const confirmarLoteBD = async (loteId, productoId, fechaCaducidad, usuarioId) => {
+  const usuarioIdNum = validarUsuarioId(usuarioId);
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
@@ -361,7 +378,7 @@ const confirmarLoteBD = async (loteId, productoId, fechaCaducidad, usuarioId = 1
     );
 
     const nuevoTotal = await obtenerStockAlmacenDesdeVista(connection, productoId);
-    await registrarMovimiento(connection, productoId, 6, lote[0].cantidad, 'almacen', 'Confirmación de lote en cuarentena', usuarioId);
+    await registrarMovimiento(connection, productoId, 6, lote[0].cantidad, 'almacen', 'Confirmación de lote en cuarentena', usuarioIdNum);
 
     await connection.commit();
     return nuevoTotal;
@@ -402,13 +419,15 @@ const obtenerStockAlmacenDesdeVista = async (connection, productoId) => {
  * @param {number} cantidad - Piezas involucradas.
  * @param {'almacen'|'mostrador'} ubicacion - Ubicación afectada.
  * @param {string} motivo - Motivo capturado para auditoría.
- * @param {number} [usuarioId] - Usuario que realiza la acción.
+ * @param {number} usuarioId - Usuario en sesión que realiza la acción.
  * @returns {Promise<void>}
+ * @throws {Error} Si `usuarioId` no es un entero positivo.
  */
 const registrarMovimiento = async (connection, productoId, tipoMovimientoId, cantidad, ubicacion, motivo, usuarioId) => {
+  const usuarioIdNum = validarUsuarioId(usuarioId);
   await connection.execute(
     `INSERT INTO movimientos_inventario (producto_id, tipo_movimiento_id, cantidad, ubicacion, motivo, usuario_id) VALUES (?, ?, ?, ?, ?, ?)`,
-    [Number(productoId), tipoMovimientoId, Number(cantidad), ubicacion, motivo, usuarioId || 1]
+    [Number(productoId), tipoMovimientoId, Number(cantidad), ubicacion, motivo, usuarioIdNum]
   );
 };
 
@@ -420,10 +439,12 @@ const registrarMovimiento = async (connection, productoId, tipoMovimientoId, can
  * @param {number|string} productoId - Producto al que pertenece el lote.
  * @param {number|string} cantidad - Piezas del lote.
  * @param {string|null} fecha_caducidad - Caducidad (YYYY-MM-DD) o null.
- * @param {number} [usuarioId] - Usuario que registra el lote.
+ * @param {number} usuarioId - Usuario en sesión que registra el lote.
  * @returns {Promise<number>} Nuevo total de almacén devuelto por la vista.
+ * @throws {Error} Si `usuarioId` no es válido o el producto no existe.
  */
 const agregarLote = async (productoId, cantidad, fecha_caducidad, usuarioId) => {
+  const usuarioIdNum = validarUsuarioId(usuarioId);
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
@@ -437,7 +458,7 @@ const agregarLote = async (productoId, cantidad, fecha_caducidad, usuarioId) => 
     );
 
     const nuevoTotal = await obtenerStockAlmacenDesdeVista(connection, productoId);
-    await registrarMovimiento(connection, productoId, 6, cantidad, 'almacen', 'Ingreso de nuevo lote', usuarioId);
+    await registrarMovimiento(connection, productoId, 6, cantidad, 'almacen', 'Ingreso de nuevo lote', usuarioIdNum);
 
     await connection.commit();
     return nuevoTotal;
@@ -456,10 +477,12 @@ const agregarLote = async (productoId, cantidad, fecha_caducidad, usuarioId) => 
  * @function eliminarLote
  * @param {number|string} loteId - Identificador del lote.
  * @param {number|string} productoId - Producto dueño del lote.
- * @param {number} [usuarioId] - Usuario que elimina el lote.
+ * @param {number} usuarioId - Usuario en sesión que elimina el lote.
  * @returns {Promise<number>} Nuevo total de almacén devuelto por la vista.
+ * @throws {Error} Si `usuarioId` no es válido o el lote no existe.
  */
 const eliminarLote = async (loteId, productoId, usuarioId) => {
+  const usuarioIdNum = validarUsuarioId(usuarioId);
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
@@ -473,7 +496,7 @@ const eliminarLote = async (loteId, productoId, usuarioId) => {
     await connection.execute('DELETE FROM lotes_producto WHERE id = ?', [Number(loteId)]);
     const nuevoTotal = await obtenerStockAlmacenDesdeVista(connection, productoId);
 
-    await registrarMovimiento(connection, productoId, 8, lote[0].cantidad, 'almacen', 'Lote eliminado manualmente', usuarioId);
+    await registrarMovimiento(connection, productoId, 8, lote[0].cantidad, 'almacen', 'Lote eliminado manualmente', usuarioIdNum);
 
     await connection.commit();
     return nuevoTotal;
@@ -495,11 +518,13 @@ const eliminarLote = async (loteId, productoId, usuarioId) => {
  * @param {number|string} cantidad - Piezas del ajuste.
  * @param {number|string} tipoMovimientoId - Texto o ID numérico del movimiento.
  * @param {string} motivo - Motivo capturado para auditoría.
- * @param {number} [usuario_id] - Usuario que realiza el ajuste (por defecto 1).
+ * @param {number} usuario_id - Usuario en sesión que realiza el ajuste.
  * @param {string|null} [caducidad=null] - Caducidad del lote creado al regresar a almacén.
  * @returns {Promise<{stock_almacen: number, stock_mostrador: number}>} Existencias resultantes.
+ * @throws {Error} Si `usuario_id` no es válido, el producto no existe o el ajuste es inválido.
  */
 const ajustarStock = async (id, cantidad, tipoMovimientoId, motivo, usuario_id, caducidad = null) => {
+  const usuarioIdNum = validarUsuarioId(usuario_id);
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
@@ -567,7 +592,7 @@ const ajustarStock = async (id, cantidad, tipoMovimientoId, motivo, usuario_id, 
     );
 
     const stockAlmacen = await obtenerStockAlmacenDesdeVista(connection, id);
-    await registrarMovimiento(connection, id, tipoMovimientoId, cantNum, ubicacionHistorial, motivo, usuario_id);
+    await registrarMovimiento(connection, id, tipoMovimientoId, cantNum, ubicacionHistorial, motivo, usuarioIdNum);
 
     await connection.commit();
     return { stock_almacen: stockAlmacen, stock_mostrador: nuevoStockMostrador };

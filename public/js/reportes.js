@@ -42,6 +42,16 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
+  function manejarNoAutenticado(res) {
+    if (res.status === 401) {
+      localStorage.clear();
+      alert('Tu sesión ha expirado. Inicia sesión nuevamente.');
+      window.location.href = '/login';
+      return true;
+    }
+    return false;
+  }
+
   // ==========================================
   // NAVEGACIÓN ENTRE SUBPESTAÑAS
   // ==========================================
@@ -104,8 +114,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const res = await fetch(`${API_STOCK_BAJO}?limite=${encodeURIComponent(limite)}&ubicacion=${encodeURIComponent(ubicacion)}`, {
-        headers: { 'x-user-role': userRole }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
+
+      if (manejarNoAutenticado(res)) return;
+
       const data = await res.json();
 
       if (!res.ok) {
@@ -247,8 +260,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const res = await fetch(`${API_REPORTE_VENTAS}?anio=${encodeURIComponent(inputAnio.value)}&mes=${encodeURIComponent(selectMes.value)}`, {
-        headers: { 'x-user-role': userRole }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
+
+      if (manejarNoAutenticado(res)) return;
+
       const data = await res.json();
 
       if (!res.ok) {
@@ -370,8 +386,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const res = await fetch(`${API_REPORTE_DIARIO}?fecha=${encodeURIComponent(inputFechaDiario.value)}`, {
-        headers: { 'x-user-role': userRole }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
+
+      if (manejarNoAutenticado(res)) return;
+
       const data = await res.json();
 
       if (!res.ok) {
@@ -528,8 +547,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const res = await fetch(`${API_REPORTE_PRESENTACION}?anio=${encodeURIComponent(inputAnioPresentacion.value)}&mes=${encodeURIComponent(selectMesPresentacion.value)}`, {
-        headers: { 'x-user-role': userRole }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
+
+      if (manejarNoAutenticado(res)) return;
+
       const data = await res.json();
 
       if (!res.ok) {

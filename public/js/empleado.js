@@ -21,6 +21,27 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
+  function esErrorDeSesion(data) {
+    const mensaje = String((data && (data.mensaje || data.message)) || '');
+    return (
+      mensaje.includes('No autenticado') ||
+      mensaje.includes('Formato de autorización') ||
+      mensaje.includes('Tu sesión ha expirado') ||
+      mensaje.includes('Token de acceso inválido') ||
+      mensaje.includes('ya no existe')
+    );
+  }
+
+  function manejarNoAutenticado(res, data = null, permitirRechazoCredencial = false) {
+    if (res.status !== 401) return false;
+    if (permitirRechazoCredencial && !esErrorDeSesion(data)) return false;
+
+    localStorage.clear();
+    alert('Tu sesión ha expirado. Inicia sesión nuevamente.');
+    window.location.href = '/login';
+    return true;
+  }
+
   // Despliegue de accesos en el menu lateral
   configurarMenuPorRol(userRole);
 
@@ -136,9 +157,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const url = mostrarInactivos ? `${API_EMPLEADOS}?inactivos=true` : API_EMPLEADOS;
 
       const res = await fetch(url, {
-        headers: { 'x-user-role': userRole }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+
+      if (manejarNoAutenticado(res, data)) return;
 
       if (res.ok) {
         listaEmpleadosGlobal = data.empleados || [];
@@ -344,12 +367,14 @@ document.addEventListener('DOMContentLoaded', () => {
         method,
         headers: {
           'Content-Type': 'application/json',
-          'x-user-role': userRole
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify(empleadoData)
       });
 
-      const datos = await respuesta.json();
+      const datos = await respuesta.json().catch(() => ({}));
+
+      if (manejarNoAutenticado(respuesta, datos, true)) return;
 
       if (respuesta.ok) {
         ocultarModal();
@@ -372,12 +397,14 @@ document.addEventListener('DOMContentLoaded', () => {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          'x-user-role': userRole
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({ activo })
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (manejarNoAutenticado(res, data)) return;
+
       if (res.ok) {
         mostrarAlerta(data.mensaje, 'success');
         cargarEmpleados();
@@ -393,10 +420,12 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const res = await fetch(`${API_EMPLEADOS}/${id}`, {
         method: 'DELETE',
-        headers: { 'x-user-role': userRole }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (manejarNoAutenticado(res, data)) return;
+
       if (res.ok) {
         mostrarAlerta(data.mensaje, 'success');
         cargarEmpleados();

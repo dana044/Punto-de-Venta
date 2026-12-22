@@ -3,6 +3,7 @@
  * @description Controlador para el alta de empleados y sus credenciales de acceso y administración de cuentas.
  */
 
+const bcrypt = require('bcryptjs');
 const {
   createUser,
   getAllUsers,
@@ -13,10 +14,12 @@ const {
   deleteUser
 } = require('../models/user.model.js');
 
+const SALT_ROUNDS = 10;
+
 /**
  * Registra un nuevo empleado vinculando su nombre, puesto y credenciales
- * de acceso. Solo debe llegar aquí una petición que ya pasó por
- * permitirRoles('administrador') y validateEmployee.
+ * de acceso (contraseña almacenada como hash bcrypt). Solo debe llegar aquí
+ * una petición que ya pasó por permitirRoles('administrador') y validateEmployee.
  *
  * @function registrarEmpleado
  * @param {import('express').Request} req - Petición HTTP con los datos del empleado ya validados.
@@ -28,7 +31,7 @@ const registrarEmpleado = async (req, res) => {
   const rolFinal = role || rol;
 
   try {
-    if (!nombreCompleto || !correo || !rolFinal || !password) {
+    if (!nombreCompleto || !correo || !rolFinal || typeof password !== 'string' || !password.trim()) {
       return res.status(400).json({
         mensaje: 'Falta información. Debes completar nombre completo, correo, rol y contraseña.'
       });
@@ -42,10 +45,12 @@ const registrarEmpleado = async (req, res) => {
       return res.status(409).json({ mensaje: 'Ese correo ya está en uso con ese rol. Usa un correo diferente.' });
     }
 
+    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+
     const nuevoEmpleado = await createUser({
       nombreCompleto,
       correo,
-      password,
+      password: passwordHash,
       rolId: idRolNumerico,
     });
 
@@ -86,6 +91,9 @@ const listarEmpleados = async (req, res) => {
 
 /**
  * Actualiza los datos generales de un empleado.
+ * - Si el usuario cambia su propia contraseña, exige `oldPassword` y la valida con bcrypt.
+ * - Si se restablece la contraseña de otro empleado, exige permisos de administrador sin requerir `oldPassword`.
+ * - Si no se envía una nueva contraseña no vacía, conserva el hash existente.
  *
  * @function actualizarEmpleado
  * @param {import('express').Request} req - Petición HTTP con los datos a actualizar en el body y el ID en params.
@@ -100,6 +108,10 @@ const actualizarEmpleado = async (req, res) => {
   const diccionarioRoles = { 'administrador': 1, 'cajero': 2, 'almacenista': 3 };
   const IdRolNumerico = diccionarioRoles[rolFinal] || 2;
 
+  if (!req.user || req.user.id === undefined || req.user.id === null) {
+    return res.status(401).json({ mensaje: 'No autenticado. Falta la sesión del usuario.' });
+  }
+
   try {
     const empleadoExiste = await getUserById(id);
     if (!empleadoExiste) {
@@ -111,21 +123,43 @@ const actualizarEmpleado = async (req, res) => {
       return res.status(409).json({ mensaje: 'Ese correo ya está en uso con ese rol. Usa un correo diferente.' });
     }
 
-    if (password) {
-      if (!oldPassword) {
-        return res.status(400).json({ mensaje: 'Debes proporcionar la contraseña anterior para hacer el cambio.' });
-      }
-
-      if (oldPassword !== empleadoExiste.password) {
-        return res.status(401).json({ mensaje: 'La contraseña anterior ingresada es incorrecta.' });
-      }
-
-      if (password === oldPassword) {
-        return res.status(400).json({ mensaje: 'La nueva contraseña no puede ser igual a la contraseña actual.' });
-      }
+    if (password !== undefined && password !== null && password !== '' && typeof password !== 'string') {
+      return res.status(400).json({ mensaje: 'La nueva contraseña no tiene un formato válido.' });
     }
 
-    const empleadoActualizado = await updateUser(id, { nombreCompleto, correo, rolId: IdRolNumerico, password });
+    const cambiarPassword = typeof password === 'string' && password.trim().length > 0;
+    let passwordHash;
+
+    if (cambiarPassword) {
+      const esCambioPropio = Number(req.user.id) === Number(id);
+      const esAdministrador = String(req.user.rol || '').toLowerCase() === 'administrador';
+
+      if (esCambioPropio) {
+        if (typeof oldPassword !== 'string' || !oldPassword) {
+          return res.status(400).json({ mensaje: 'Debes proporcionar la contraseña anterior para hacer el cambio.' });
+        }
+
+        const oldPasswordValida = await bcrypt.compare(oldPassword, empleadoExiste.password);
+        if (!oldPasswordValida) {
+          return res.status(401).json({ mensaje: 'La contraseña anterior ingresada es incorrecta.' });
+        }
+
+        if (password === oldPassword) {
+          return res.status(400).json({ mensaje: 'La nueva contraseña no puede ser igual a la contraseña actual.' });
+        }
+      } else if (!esAdministrador) {
+        return res.status(403).json({ mensaje: 'Solo un administrador puede restablecer la contraseña de otro empleado.' });
+      }
+
+      passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+    }
+
+    const empleadoActualizado = await updateUser(id, {
+      nombreCompleto,
+      correo,
+      rolId: IdRolNumerico,
+      password: passwordHash
+    });
     const { password: _passwordOculta, ...empleadoParaCliente } = empleadoActualizado;
 
     return res.status(200).json({
@@ -144,7 +178,7 @@ const actualizarEmpleado = async (req, res) => {
  * @function cambiarEstadoEmpleado
  * @param {import('express').Request} req - Petición HTTP con el parámetro `activo` en el body.
  * @param {import('express').Response} res - Respuesta HTTP de Express.
- * @returns {Promise<Object>} Respuesta JSON con la confirmación de cambio de estado.
+ * @returns {Promise<Object>} Respuesta JSON con la confirmación de cambio de estado (sin contraseña).
  */
 const cambiarEstadoEmpleado = async (req, res) => {
   const { id } = req.params;
@@ -156,10 +190,11 @@ const cambiarEstadoEmpleado = async (req, res) => {
       return res.status(404).json({ mensaje: 'El empleado no existe.' });
     }
 
+    const { password: _passwordOculta, ...empleadoParaCliente } = empleadoActualizado;
     const estadoTexto = activo ? 'activada' : 'desactivada';
     return res.status(200).json({
       mensaje: `La cuenta ha sido ${estadoTexto} correctamente.`,
-      empleado: empleadoActualizado
+      empleado: empleadoParaCliente
     });
   } catch (error) {
     console.error('Error al cambiar estado del empleado:', error);

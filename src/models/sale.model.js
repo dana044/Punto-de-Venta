@@ -206,7 +206,8 @@ class SaleModel {
         let query = `
             SELECT 
                 id, folio, usuario_id, colaborador, fecha, metodo_pago,
-                estado, motivo_cancelacion, cancelada_por, fecha_cancelacion,
+                estado, motivo_cancelacion, cancelacion_solicitada_por,
+                cancelada_por, fecha_cancelacion,
                 subtotal, descuentos, iva, total
             FROM v_ventas
             WHERE 1=1
@@ -235,38 +236,87 @@ class SaleModel {
     }
 
     /**
-     * Solicita la cancelación de una venta por parte de un cajero.
+     * Solicita la cancelación de una venta por parte de un colaborador.
+     * Se conserva hasta concluir la verificación global de dependencias.
      * @async
      * @static
-     * @param {number|string} ventaId
-     * @param {string} motivo
-     * @returns {Promise<boolean>}
+     * @param {number|string} ventaId - Identificador de la venta.
+     * @param {string} motivo - Motivo de la solicitud de cancelación.
+     * @param {number|null} [solicitanteId=null] - ID del usuario que solicita la cancelación.
+     * @param {number|null} [propietarioIdRequerido=null] - Si se indica, exige que la venta pertenezca a ese usuario.
+     * @returns {Promise<boolean>} True si la venta cambió a estado 'solicitada_cancelacion'.
      */
-    static async solicitarCancelacion(ventaId, motivo) {
-        const query = `
-            UPDATE ventas 
-            SET estado = 'solicitada_cancelacion', motivo_cancelacion = ?
+    static async solicitarCancelacion(ventaId, motivo, solicitanteId = null, propietarioIdRequerido = null) {
+        const motivoLimpio = String(motivo || '').trim().slice(0, 255);
+        const setParts = ["estado = 'solicitada_cancelacion'", 'motivo_cancelacion = ?'];
+        const params = [motivoLimpio];
+
+        const solicitanteIdNum = Number(solicitanteId);
+        if (solicitanteId !== null && Number.isInteger(solicitanteIdNum) && solicitanteIdNum > 0) {
+            setParts.push('cancelacion_solicitada_por = ?');
+            params.push(solicitanteIdNum);
+        }
+
+        let query = `
+            UPDATE ventas
+            SET ${setParts.join(', ')}
             WHERE id = ? AND estado = 'completada'
         `;
-        const [result] = await db.execute(query, [motivo, ventaId]);
+        params.push(ventaId);
+
+        if (propietarioIdRequerido !== null && propietarioIdRequerido !== undefined) {
+            const propietarioNum = Number(propietarioIdRequerido);
+            if (!Number.isInteger(propietarioNum) || propietarioNum <= 0) {
+                const error = new Error('ID de propietario inválido para validar la solicitud.');
+                error.statusCode = 400;
+                throw error;
+            }
+            query += ' AND usuario_id = ?';
+            params.push(propietarioNum);
+        }
+
+        const [result] = await db.execute(query, params);
         return result.affectedRows > 0;
     }
 
     /**
-     * Aprueba la cancelación de una venta, revirtiendo el inventario.
+     * Aprueba la cancelación de una venta dentro de una transacción con bloqueo de fila,
+     * valida propiedad cuando corresponde, revierte existencias al mostrador y registra
+     * el movimiento en el Kardex (`movimientos_inventario`) junto con motivo y responsables.
      * @async
      * @static
-     * @param {number|string} ventaId
-     * @param {number} adminId
-     * @returns {Promise<boolean>}
+     * @param {number|string} ventaId - Identificador de la venta a cancelar.
+     * @param {number} adminId - ID del administrador que autoriza la cancelación.
+     * @param {Object} [opciones={}] - Datos complementarios de auditoría y autorización.
+     * @param {string|null} [opciones.motivo=null] - Motivo de la cancelación capturado en la autorización.
+     * @param {number|null} [opciones.solicitanteId=null] - ID del usuario que solicita la cancelación (si no hubo solicitud previa).
+     * @param {number|null} [opciones.propietarioIdRequerido=null] - Si se indica, exige que `ventas.usuario_id` coincida con este ID.
+     * @returns {Promise<boolean>} True si la venta fue cancelada; false si no existe o ya estaba cancelada.
+     * @throws {Error} Lanza error con `statusCode` 400/403/500 si los datos, la propiedad o el catálogo de movimientos no son válidos.
      */
-    static async autorizarCancelacion(ventaId, adminId) {
+    static async autorizarCancelacion(ventaId, adminId, opciones = {}) {
+        const adminIdNum = Number(adminId);
+        if (!Number.isInteger(adminIdNum) || adminIdNum <= 0) {
+            const error = new Error('Se requiere un ID de administrador válido para autorizar la cancelación.');
+            error.statusCode = 400;
+            throw error;
+        }
+
+        const {
+            motivo = null,
+            solicitanteId = null,
+            propietarioIdRequerido = null
+        } = opciones;
+
         const connection = await db.getConnection();
         try {
             await connection.beginTransaction();
 
             const [venta] = await connection.execute(
-                'SELECT id, estado FROM ventas WHERE id = ? FOR UPDATE',
+                `SELECT id, folio, usuario_id, estado, motivo_cancelacion, cancelacion_solicitada_por
+                 FROM ventas
+                 WHERE id = ?
+                 FOR UPDATE`,
                 [ventaId]
             );
 
@@ -275,8 +325,51 @@ class SaleModel {
                 return false;
             }
 
+            if (propietarioIdRequerido !== null && propietarioIdRequerido !== undefined) {
+                const propietarioNum = Number(propietarioIdRequerido);
+                if (!Number.isInteger(propietarioNum) || propietarioNum <= 0) {
+                    const error = new Error('ID de propietario inválido para validar la cancelación.');
+                    error.statusCode = 400;
+                    throw error;
+                }
+                if (Number(venta[0].usuario_id) !== propietarioNum) {
+                    const error = new Error('No tienes permisos para cancelar una venta de otro colaborador.');
+                    error.statusCode = 403;
+                    error.code = 'VENTA_AJENA';
+                    throw error;
+                }
+            }
+
+            const [tipoMovRows] = await connection.execute(
+                "SELECT id FROM tipos_movimiento WHERE codigo = 'cancelacion_venta' LIMIT 1"
+            );
+            if (!tipoMovRows.length) {
+                const error = new Error("No existe el tipo de movimiento 'cancelacion_venta' en la base de datos.");
+                error.statusCode = 500;
+                error.code = 'TIPO_MOVIMIENTO_NO_EXISTE';
+                throw error;
+            }
+            const tipoMovimientoId = tipoMovRows[0].id;
+
+            const solicitanteIdNum = Number(solicitanteId);
+            const solicitanteFinal = venta[0].cancelacion_solicitada_por
+                || ((solicitanteId !== null && Number.isInteger(solicitanteIdNum) && solicitanteIdNum > 0)
+                    ? solicitanteIdNum
+                    : adminIdNum);
+
+            const motivoEntrada = typeof motivo === 'string' && motivo.trim()
+                ? motivo.trim().slice(0, 255)
+                : null;
+            const motivoFinal = motivoEntrada || venta[0].motivo_cancelacion || null;
+
+            const etiquetaVenta = venta[0].folio || `#${ventaId}`;
+            const motivoKardex = `Cancelación venta ${etiquetaVenta} (solicitó ID ${solicitanteFinal}, autorizó ID ${adminIdNum})${motivoFinal ? `: ${motivoFinal}` : ''}`.slice(0, 255);
+
             const [detalles] = await connection.execute(
-                'SELECT producto_id, cantidad FROM venta_detalle WHERE venta_id = ?',
+                `SELECT producto_id, cantidad
+                 FROM venta_detalle
+                 WHERE venta_id = ?
+                 ORDER BY producto_id ASC`,
                 [ventaId]
             );
 
@@ -285,13 +378,23 @@ class SaleModel {
                     'UPDATE productos SET stock_mostrador = stock_mostrador + ? WHERE id = ?',
                     [item.cantidad, item.producto_id]
                 );
+
+                await connection.execute(
+                    `INSERT INTO movimientos_inventario (producto_id, tipo_movimiento_id, cantidad, ubicacion, motivo, usuario_id)
+                     VALUES (?, ?, ?, 'mostrador', ?, ?)`,
+                    [item.producto_id, tipoMovimientoId, item.cantidad, motivoKardex, adminIdNum]
+                );
             }
 
             await connection.execute(
-                `UPDATE ventas 
-                 SET estado = 'cancelada', cancelada_por = ?, fecha_cancelacion = NOW() 
+                `UPDATE ventas
+                 SET estado = 'cancelada',
+                     motivo_cancelacion = ?,
+                     cancelacion_solicitada_por = ?,
+                     cancelada_por = ?,
+                     fecha_cancelacion = NOW()
                  WHERE id = ?`,
-                [adminId, ventaId]
+                [motivoFinal, solicitanteFinal, adminIdNum, ventaId]
             );
 
             await connection.commit();

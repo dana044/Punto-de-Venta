@@ -36,10 +36,26 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    if (userRole === 'cajero') {
+    if (userRole !== 'administrador') {
         alert('Acceso no autorizado para tu rol.');
-        window.location.href = '/pos';
+        if (userRole === 'cajero') {
+            window.location.href = '/pos';
+        } else if (userRole === 'almacenista') {
+            window.location.href = '/inventario';
+        } else {
+            window.location.href = '/login';
+        }
         return;
+    }
+
+    function manejarNoAutenticado(response) {
+        if (response.status === 401) {
+            localStorage.clear();
+            alert('Tu sesión ha expirado. Inicia sesión nuevamente.');
+            window.location.href = '/login';
+            return true;
+        }
+        return false;
     }
 
     // ==========================================================================
@@ -177,10 +193,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 method: method,
                 headers: {
                     'Content-Type': 'application/json',
-                    'x-user-role': userRole
+                    'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify(proveedorData)
             });
+
+            if (manejarNoAutenticado(response)) return;
 
             const result = await response.json();
 
@@ -189,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 cargarProveedores();
                 mostrarAlerta('success', result.message);
             } else {
-                mostrarAlerta('error', result.message, true);
+                mostrarAlerta('error', result.message || result.mensaje || 'Error al guardar el proveedor.', true);
             }
         } catch (error) {
             mostrarAlerta('error', 'Fallo de conexión con el servidor.', true);
@@ -199,8 +217,11 @@ document.addEventListener('DOMContentLoaded', () => {
     async function cargarProveedores() {
         try {
             const response = await fetch('/api/suppliers', {
-                headers: { 'x-user-role': userRole }
+                headers: { 'Authorization': `Bearer ${token}` }
             });
+
+            if (manejarNoAutenticado(response)) return;
+
             const result = await response.json();
 
             if (result.success) {
@@ -245,6 +266,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 document.getElementById('proveedoresCount').textContent = `(${activos})`;
                 document.getElementById('inactivosCount').textContent = `(${inactivos})`;
+            } else {
+                mostrarAlerta('error', result.message || result.mensaje || 'Error al cargar el directorio.');
             }
         } catch (error) {
             mostrarAlerta('error', 'Error al cargar el directorio.');
@@ -256,12 +279,17 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const response = await fetch(`/api/suppliers/${id}/reactivate`, {
                 method: 'PUT',
-                headers: { 'x-user-role': userRole }
+                headers: { 'Authorization': `Bearer ${token}` }
             });
+
+            if (manejarNoAutenticado(response)) return;
+
             const result = await response.json();
             if (result.success) {
                 cargarProveedores();
                 mostrarAlerta('success', result.message);
+            } else {
+                mostrarAlerta('error', result.message || result.mensaje || 'Error al reactivar el proveedor.');
             }
         } catch (error) {
             mostrarAlerta('error', 'Error al reactivar el proveedor.');
@@ -285,13 +313,18 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const response = await fetch(`/api/suppliers/${id}`, {
                 method: 'DELETE',
-                headers: { 'x-user-role': userRole }
+                headers: { 'Authorization': `Bearer ${token}` }
             });
+
+            if (manejarNoAutenticado(response)) return;
+
             const result = await response.json();
 
             if (result.success) {
                 cargarProveedores();
                 mostrarAlerta('success', result.message);
+            } else {
+                mostrarAlerta('error', result.message || result.mensaje || 'Error al dar de baja el proveedor.');
             }
         } catch (error) {
             mostrarAlerta('error', 'Error al dar de baja el proveedor.');

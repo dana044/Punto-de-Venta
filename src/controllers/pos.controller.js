@@ -3,16 +3,17 @@
  * @description Controlador del punto de venta, reportes analíticos de ventas (HU-40) e historial de ventas.
  */
 
+const bcrypt = require('bcryptjs');
 const salesService = require('../services/sales.service.js');
 const SaleModel = require('../models/sale.model.js');
-const { getAllUsers } = require('../models/user.model.js');
+const { getAllUsers, getUserById } = require('../models/user.model.js');
 
 const abrirVenta = async (req, res) => {
   try {
-    const cajeroId = req.body.cajero_id || 1;
+    const cajeroId = req.user && req.user.id;
 
     if (!cajeroId) {
-      return res.status(400).json({ success: false, message: 'Se requiere el ID del cajero para abrir la venta.' });
+      return res.status(401).json({ success: false, message: 'No autenticado. Se requiere el ID del cajero para abrir la venta.' });
     }
 
     const nuevaVenta = await SaleModel.createSale(cajeroId);
@@ -57,10 +58,10 @@ const calcularTotales = async (req, res) => {
 const procesarCobro = async (req, res) => {
   try {
     const { items, metodoPago, montoRecibido, numAutorizacion } = req.body;
-    const usuarioId = Number(req.body.usuarioId);
+    const usuarioId = req.user && req.user.id;
 
     if (!usuarioId) {
-      return res.status(400).json({ mensaje: 'Se requiere el usuario en sesión para cobrar. Vuelve a iniciar sesión.' });
+      return res.status(401).json({ mensaje: 'Se requiere el usuario en sesión para cobrar. Vuelve a iniciar sesión.' });
     }
 
     const resultado = await salesService.registrarVenta(items, usuarioId, metodoPago, montoRecibido, numAutorizacion);
@@ -203,11 +204,16 @@ const obtenerReporteCompras = async (req, res) => {
 
 /**
  * Consulta el historial de ventas con filtros de empleado y día.
+ * Toma el rol y el ID exclusivamente desde `req.user` (verificado en BD).
  */
 const consultarHistorialVentas = async (req, res) => {
   try {
-    const rol = (req.headers['x-user-role'] || '').toLowerCase();
-    const usuarioSesionId = req.headers['x-user-id'];
+    const usuarioSesionId = req.user && req.user.id;
+    const rol = String((req.user && req.user.rol) || '').toLowerCase();
+
+    if (!usuarioSesionId) {
+      return res.status(401).json({ mensaje: 'No autenticado. Inicia sesión nuevamente.' });
+    }
 
     const filtros = {};
 
@@ -254,27 +260,36 @@ const pedirCancelacionVenta = async (req, res) => {
 };
 
 /**
- * Autorizar cancelación de venta (solo administrador).
- */
-/**
- * Autorizar cancelación de venta verificando la contraseña del administrador.
+ * Autorizar cancelación de venta (solo administrador), verificando la
+ * contraseña del administrador en sesión mediante bcrypt.
  */
 const aprobarCancelacionVenta = async (req, res) => {
   try {
     const { id } = req.params;
     const { contrasena, motivo } = req.body;
+    const usuarioSesionId = req.user && req.user.id;
+    const rolSesion = String((req.user && req.user.rol) || '').toLowerCase();
 
-    if (!contrasena) {
+    if (!usuarioSesionId) {
+      return res.status(401).json({ mensaje: 'No autenticado. Inicia sesión nuevamente.' });
+    }
+
+    if (rolSesion !== 'administrador') {
+      return res.status(403).json({ mensaje: 'Solo un administrador puede autorizar la cancelación de una venta.' });
+    }
+
+    if (typeof contrasena !== 'string' || !contrasena) {
       return res.status(400).json({ mensaje: 'Se requiere la contraseña del administrador para autorizar la cancelación.' });
     }
 
-    // 1. Validar la contraseña contra los administradores registrados
-    const usuarios = await getAllUsers();
-    const administrador = usuarios.find(
-      (u) => (u.role === 'administrador' || u.rol === 'administrador') && u.activo && u.password === contrasena
-    );
+    // 1. Validar la contraseña contra el hash bcrypt del administrador autenticado
+    const administrador = await getUserById(usuarioSesionId);
+    if (!administrador || !administrador.activo || administrador.role !== 'administrador' || !administrador.password) {
+      return res.status(403).json({ mensaje: 'No tienes permisos de administrador activos para autorizar la cancelación.' });
+    }
 
-    if (!administrador) {
+    const passwordValida = await bcrypt.compare(contrasena, administrador.password);
+    if (!passwordValida) {
       return res.status(401).json({ mensaje: 'Contraseña de administrador incorrecta. Cancelación rechazada.' });
     }
 
@@ -293,18 +308,41 @@ const aprobarCancelacionVenta = async (req, res) => {
   }
 };
 
+/**
+ * Autoriza quitar productos del carrito verificando los permisos del usuario
+ * en sesión y la contraseña de un administrador activo mediante bcrypt.
+ */
 const autorizarEliminacion = async (req, res) => {
   try {
     const { contrasena } = req.body;
+    const usuarioSesionId = req.user && req.user.id;
+    const rolSesion = String((req.user && req.user.rol) || '').toLowerCase();
 
-    if (!contrasena) {
+    if (!usuarioSesionId) {
+      return res.status(401).json({ mensaje: 'No autenticado. Inicia sesión nuevamente.' });
+    }
+
+    if (!['cajero', 'administrador'].includes(rolSesion)) {
+      return res.status(403).json({ mensaje: 'No tienes permisos para solicitar esta autorización.' });
+    }
+
+    if (typeof contrasena !== 'string' || !contrasena) {
       return res.status(400).json({ mensaje: 'Ingresa la contraseña del administrador.' });
     }
 
     const usuarios = await getAllUsers();
-    const administrador = usuarios.find(
-      (u) => u.role === 'administrador' && u.activo && u.password === contrasena
+    const administradores = usuarios.filter(
+      (u) => u.role === 'administrador' && u.activo && typeof u.password === 'string' && u.password.length > 0
     );
+
+    let administrador = null;
+    for (const candidato of administradores) {
+      const coincide = await bcrypt.compare(contrasena, candidato.password);
+      if (coincide) {
+        administrador = candidato;
+        break;
+      }
+    }
 
     if (!administrador) {
       return res.status(401).json({ mensaje: 'Contraseña de administrador incorrecta.' });

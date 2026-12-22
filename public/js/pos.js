@@ -20,12 +20,39 @@ const DATOS_TRANSFERENCIA = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  const userRole = localStorage.getItem('userRole');
+  const userRole = (localStorage.getItem('userRole') || '').toLowerCase();
   const token = localStorage.getItem('token');
 
   if (!token || !userRole) {
     window.location.href = '/login';
     return;
+  }
+
+  if (userRole === 'almacenista') {
+    alert('Acceso no autorizado para tu rol.');
+    window.location.replace('/inventario');
+    return;
+  }
+
+  function esErrorDeSesion(data) {
+    const mensaje = String((data && (data.mensaje || data.message)) || '');
+    return (
+      mensaje.includes('No autenticado') ||
+      mensaje.includes('Formato de autorización') ||
+      mensaje.includes('Tu sesión ha expirado') ||
+      mensaje.includes('Token de acceso inválido') ||
+      mensaje.includes('ya no existe')
+    );
+  }
+
+  function manejarNoAutenticado(res, data = null, permitirRechazoCredencial = false) {
+    if (res.status !== 401) return false;
+    if (permitirRechazoCredencial && !esErrorDeSesion(data)) return false;
+
+    localStorage.clear();
+    alert('Tu sesión ha expirado. Inicia sesión nuevamente.');
+    window.location.href = '/login';
+    return true;
   }
 
   function configurarMenuPorRol(rol) {
@@ -164,8 +191,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const elFecha = document.getElementById('lblFecha');
 
     try {
-      const res = await fetch(API_SIGUIENTE_FOLIO, { headers: { 'x-user-role': userRole } });
-      const data = await res.json();
+      const res = await fetch(API_SIGUIENTE_FOLIO, { headers: { 'Authorization': `Bearer ${token}` } });
+      const data = await res.json().catch(() => ({}));
+
+      if (manejarNoAutenticado(res, data)) return;
 
       if (res.ok && data.success) {
         if (elFolio) elFolio.textContent = data.data.folio;
@@ -238,9 +267,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const res = await fetch(`${API_BUSCAR_PRODUCTO}?q=${encodeURIComponent(query)}`, {
-        headers: { 'x-user-role': userRole }
+        headers: { 'Authorization': `Bearer ${token}` }
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+
+      if (manejarNoAutenticado(res, data)) return;
 
       if (!res.ok || !data.producto) {
         mostrarMensaje(data.mensaje || 'Producto no encontrado.', 'error');
@@ -382,10 +413,12 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const res = await fetch(API_AUTORIZAR_ELIMINACION, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-user-role': userRole },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ contrasena })
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+
+      if (manejarNoAutenticado(res, data, true)) return;
 
       if (!res.ok) {
         mostrarErrorQuitar(data.mensaje || 'No se pudo validar la autorización.');
@@ -426,10 +459,12 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const res = await fetch(API_CALCULAR, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-user-role': userRole },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ items: carrito })
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+
+      if (manejarNoAutenticado(res, data)) return;
 
       if (!res.ok) {
         mostrarMensaje(data.mensaje || 'No se pudo calcular la venta.', 'error');
@@ -548,13 +583,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       // --- 2. CORRECCIÓN DOOMSAYER: Incluir JWT Token y Folio (venta_id) ---
-      const currentToken = localStorage.getItem('token') || sessionStorage.getItem('token');
+      const currentToken = localStorage.getItem('token') || sessionStorage.getItem('token') || token;
 
       const res = await fetch('/api/pos/cobrar', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-user-role': userRole,
           'Authorization': `Bearer ${currentToken}`
         },
         body: JSON.stringify({
@@ -568,7 +602,9 @@ document.addEventListener('DOMContentLoaded', () => {
         })
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+
+      if (manejarNoAutenticado(res, data)) return;
 
       if (!res.ok) {
         mostrarMensaje(data.mensaje || 'Error al procesar el pago.', 'error');
@@ -772,7 +808,12 @@ document.addEventListener('DOMContentLoaded', () => {
    */
   async function consultarCatalogo(url) {
     try {
-      const res = await fetch(url, { headers: { 'x-user-role': userRole } });
+      const res = await fetch(url, { headers: { 'Authorization': `Bearer ${token}` } });
+      if (res.status === 401) {
+        const data = await res.json().catch(() => ({}));
+        manejarNoAutenticado(res, data);
+        return null;
+      }
       if (!res.ok) return null;
       return await res.json();
     } catch (err) {

@@ -7,7 +7,7 @@ const express = require('express');
 const router = express.Router();
 const employeesController = require('../controllers/employees.controller.js');
 const { validateEmployee } = require('../middlewares/validate.middleware.js');
-const { permitirRoles } = require('../middlewares/auth.middleware.js');
+const { verificarToken, permitirRoles } = require('../middlewares/auth.middleware.js');
 
 /**
  * Ruta para registrar un nuevo empleado (HU10).
@@ -17,6 +17,7 @@ const { permitirRoles } = require('../middlewares/auth.middleware.js');
  */
 router.post(
   '/',
+  verificarToken,
   permitirRoles('administrador'),
   validateEmployee,
   employeesController.registrarEmpleado
@@ -28,7 +29,7 @@ router.post(
  * @name get/
  * @route {GET} /api/employees
  */
-router.get('/', permitirRoles('administrador'), employeesController.listarEmpleados);
+router.get('/', verificarToken, permitirRoles('administrador'), employeesController.listarEmpleados);
 
 /**
  * Ruta para actualizar los datos de un empleado (HU04).
@@ -36,7 +37,7 @@ router.get('/', permitirRoles('administrador'), employeesController.listarEmplea
  * @name put/:id
  * @route {PUT} /api/employees/:id
  */
-router.put('/:id', permitirRoles('administrador'), employeesController.actualizarEmpleado);
+router.put('/:id', verificarToken, permitirRoles('administrador'), employeesController.actualizarEmpleado);
 
 /**
  * Ruta para activar o desactivar la cuenta de un empleado (HU04).
@@ -44,7 +45,7 @@ router.put('/:id', permitirRoles('administrador'), employeesController.actualiza
  * @name patch/:id/activo
  * @route {PATCH} /api/employees/:id/activo
  */
-router.patch('/:id/activo', permitirRoles('administrador'), employeesController.cambiarEstadoEmpleado);
+router.patch('/:id/activo', verificarToken, permitirRoles('administrador'), employeesController.cambiarEstadoEmpleado);
 
 /**
  * Ruta para eliminar definitivamente un empleado (HU04).
@@ -52,6 +53,6 @@ router.patch('/:id/activo', permitirRoles('administrador'), employeesController.
  * @name delete/:id
  * @route {DELETE} /api/employees/:id
  */
-router.delete('/:id', permitirRoles('administrador'), employeesController.eliminarEmpleado);
+router.delete('/:id', verificarToken, permitirRoles('administrador'), employeesController.eliminarEmpleado);
 
 module.exports = router;

@@ -1,6 +1,8 @@
 -- ============================================================
 -- Punto de Venta - Esquema NORMALIZADO (3FN) para MySQL 8.0.16+
 --
+-- @author Citlaly Morales Viveros (Cliente / Programadora XP)
+--
 -- Cambios principales respecto al esquema anterior:
 --  * Catálogos: roles, categorias, unidades_medida, estados_producto,
 --    tipos_movimiento, ubicaciones, cat_regimen_fiscal, cat_uso_cfdi.
@@ -259,12 +261,23 @@ CREATE TABLE
     fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
     metodo_pago ENUM ('efectivo', 'tarjeta', 'transferencia') NOT NULL DEFAULT 'efectivo',
     num_autorizacion VARCHAR(6) NULL UNIQUE,
+    estado ENUM (
+      'completada',
+      'solicitada_cancelacion',
+      'cancelada'
+    ) NOT NULL DEFAULT 'completada',
+    motivo_cancelacion VARCHAR(255) NULL,
+    cancelacion_solicitada_por INT NULL,
+    cancelada_por INT NULL,
+    fecha_cancelacion DATETIME NULL,
     INDEX idx_ventas_fecha (fecha),
     CONSTRAINT chk_autorizacion_efectivo CHECK (
       metodo_pago <> 'efectivo'
       OR num_autorizacion IS NULL
     ),
-    FOREIGN KEY (usuario_id) REFERENCES usuarios (id)
+    FOREIGN KEY (usuario_id) REFERENCES usuarios (id),
+    FOREIGN KEY (cancelacion_solicitada_por) REFERENCES usuarios (id),
+    FOREIGN KEY (cancelada_por) REFERENCES usuarios (id)
   );
 
 CREATE TABLE
@@ -392,9 +405,15 @@ FROM
       v.id,
       v.folio,
       v.usuario_id,
+      u.nombre_completo AS colaborador,
       v.fecha,
       v.metodo_pago,
       v.num_autorizacion,
+      v.estado,
+      v.motivo_cancelacion,
+      v.cancelacion_solicitada_por,
+      v.cancelada_por,
+      v.fecha_cancelacion,
       COALESCE(t.subtotal, 0) AS subtotal,
       COALESCE(t.descuentos, 0) AS descuentos,
       ROUND(
@@ -407,6 +426,7 @@ FROM
       IF (f.id IS NULL, 'sin_facturar', 'solicitada') AS estado_facturacion
     FROM
       ventas v
+      JOIN usuarios u ON u.id = v.usuario_id
       LEFT JOIN (
         SELECT
           venta_id,
@@ -476,7 +496,11 @@ VALUES
   ),
   ('lote_agregado', 'Lote agregado'),
   ('lote_editado', 'Lote editado'),
-  ('lote_eliminado', 'Lote eliminado');
+  ('lote_eliminado', 'Lote eliminado'),
+  (
+    'cancelacion_venta',
+    'Devolución por cancelación de venta'
+  );
 
 INSERT INTO
   cat_regimen_fiscal (clave, descripcion)

@@ -25,6 +25,16 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
+  function manejarNoAutenticado(res) {
+    if (res.status === 401) {
+      localStorage.clear();
+      alert('Tu sesión ha expirado. Inicia sesión nuevamente.');
+      window.location.href = '/login';
+      return true;
+    }
+    return false;
+  }
+
   // CIERRE AUTOMATICO DE SESION POR INACTIVIDAD
   const TIEMPO_LIMITE_INACTIVIDAD = 5 * 60 * 1000;
   let temporizadorInactividad;
@@ -130,7 +140,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function cargarProveedores() {
     try {
-      const res = await fetch(API_PROVEEDORES, { headers: { 'x-user-role': userRole } });
+      const res = await fetch(API_PROVEEDORES, { headers: { 'Authorization': `Bearer ${token}` } });
+      if (manejarNoAutenticado(res)) return;
       const data = await res.json();
 
       if (res.ok && Array.isArray(data.proveedores)) {
@@ -173,7 +184,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       url += url.includes('?') ? `&_t=${Date.now()}` : `?_t=${Date.now()}`;
 
-      const res = await fetch(url, { headers: { 'x-user-role': userRole }, cache: 'no-store' });
+      const res = await fetch(url, { headers: { 'Authorization': `Bearer ${token}` }, cache: 'no-store' });
+      if (manejarNoAutenticado(res)) return;
       const data = await res.json();
 
       if (res.ok && Array.isArray(data.productos)) {
@@ -200,7 +212,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function cargarIdsStockBajo() {
     try {
-      const res = await fetch(API_ALERTAS, { headers: { 'x-user-role': userRole } });
+      const res = await fetch(API_ALERTAS, { headers: { 'Authorization': `Bearer ${token}` } });
+      if (manejarNoAutenticado(res)) return;
       const data = await res.json();
       const alertas = res.ok && Array.isArray(data.alertas) ? data.alertas : [];
       idsStockBajo = new Set(alertas.map((a) => a.productoId));
@@ -215,7 +228,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function cargarIdsCaducidad() {
     try {
-      const res = await fetch('/api/alerts/caducidad', { headers: { 'x-user-role': userRole } });
+      const res = await fetch('/api/alerts/caducidad', { headers: { 'Authorization': `Bearer ${token}` } });
+      if (manejarNoAutenticado(res)) return;
       const data = await res.json();
       const alertas = res.ok && Array.isArray(data.alertas) ? data.alertas : [];
       idsCaducidad = new Set(alertas.map((a) => a.productoId));
@@ -427,11 +441,12 @@ document.addEventListener('DOMContentLoaded', () => {
         method: metodo,
         headers: {
           'Content-Type': 'application/json',
-          'x-user-role': userRole
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify(payload)
       });
 
+      if (manejarNoAutenticado(res)) return;
       const data = await res.json();
 
       if (res.ok) {
@@ -478,9 +493,10 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const respuesta = await fetch(`/api/inventory/productos/${id}/baja`, {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json', 'x-user-role': userRole },
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
           body: JSON.stringify({ accion })
         });
+        if (manejarNoAutenticado(respuesta)) return;
         const datos = await respuesta.json();
 
         if (respuesta.ok) {
@@ -602,9 +618,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const res = await fetch(`${API_PRODUCTOS}/${productoId}/lotes?_t=${Date.now()}`, {
-        headers: { 'x-user-role': userRole },
+        headers: { 'Authorization': `Bearer ${token}` },
         cache: 'no-store'
       });
+      if (manejarNoAutenticado(res)) return;
       const data = await res.json();
 
       if (res.ok) {
@@ -695,9 +712,10 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const res = await fetch(`${API_PRODUCTOS}/${productoId}/lotes/${idLote}/confirmar`, {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json', 'x-user-role': userRole },
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
           body: JSON.stringify({ fecha_caducidad: fechaCaducidad })
         });
+        if (manejarNoAutenticado(res)) return;
         const data = await res.json();
 
         if (res.ok) {
@@ -725,8 +743,10 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const res = await fetch(`${API_PRODUCTOS}/${productoId}/lotes/${btnEliminar.dataset.id}`, {
           method: 'DELETE',
-          headers: { 'x-user-role': userRole }
+          headers: { 'Authorization': `Bearer ${token}` }
         });
+
+        if (manejarNoAutenticado(res)) return;
 
         if (res.ok) {
           mostrarAlertaStock('Lote eliminado. El stock de almacén se actualizó.', 'success');
@@ -766,10 +786,11 @@ document.addEventListener('DOMContentLoaded', () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-user-role': userRole
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify(payload)
       });
+      if (manejarNoAutenticado(res)) return;
       const data = await res.json();
 
       if (res.ok) {

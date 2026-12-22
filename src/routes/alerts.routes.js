@@ -7,7 +7,7 @@
 const express = require('express');
 const router = express.Router();
 const alertsController = require('../controllers/alerts.controller.js');
-const { permitirRoles } = require('../middlewares/auth.middleware.js');
+const { verificarToken, permitirRoles } = require('../middlewares/auth.middleware.js');
 
 /**
  * Lista las alertas activas (productos por debajo del umbral mínimo fijo).
@@ -15,6 +15,7 @@ const { permitirRoles } = require('../middlewares/auth.middleware.js');
  */
 router.get(
   '/',
+  verificarToken,
   permitirRoles('administrador', 'almacenista'),
   alertsController.listarAlertas
 );
@@ -26,6 +27,7 @@ router.get(
  */
 router.get(
   '/caducidad',
+  verificarToken,
   permitirRoles('administrador', 'almacenista'),
   alertsController.listarAlertasCaducidad
 );

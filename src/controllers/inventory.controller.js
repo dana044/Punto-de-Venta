@@ -268,12 +268,16 @@ const obtenerLotes = async (req, res) => {
 };
 
 const crearLote = async (req, res) => {
+  const usuarioId = req.user && req.user.id;
+  if (!usuarioId) {
+    return res.status(401).json({ mensaje: 'No autenticado. Inicia sesión nuevamente.' });
+  }
   const { cantidad, fecha_caducidad } = req.body;
   if (!Number.isInteger(Number(cantidad)) || Number(cantidad) < 1) {
     return res.status(400).json({ mensaje: 'Ingresa una cantidad válida (entero mayor o igual a 1).' });
   }
   try {
-    const nuevoTotal = await agregarLote(req.params.id, Number(cantidad), fecha_caducidad || null, 1);
+    const nuevoTotal = await agregarLote(req.params.id, Number(cantidad), fecha_caducidad || null, usuarioId);
     return res.status(201).json({ mensaje: 'Lote agregado.', stock_almacen: nuevoTotal });
   } catch (error) {
     console.error('Error al agregar lote:', error);
@@ -285,11 +289,15 @@ const crearLote = async (req, res) => {
 };
 
 const confirmarLotePendiente = async (req, res) => {
+  const usuarioId = req.user && req.user.id;
+  if (!usuarioId) {
+    return res.status(401).json({ mensaje: 'No autenticado. Inicia sesión nuevamente.' });
+  }
   const { id, idLote } = req.params;
   const { fecha_caducidad } = req.body;
   try {
     const { confirmarLoteBD } = require('../models/product.model.js');
-    const nuevoTotal = await confirmarLoteBD(idLote, id, fecha_caducidad, 1);
+    const nuevoTotal = await confirmarLoteBD(idLote, id, fecha_caducidad, usuarioId);
     return res.status(200).json({ mensaje: 'Lote registrado y movido al almacén.', stock_almacen: nuevoTotal });
   } catch (error) {
     console.error('Error al confirmar lote:', error);
@@ -298,8 +306,12 @@ const confirmarLotePendiente = async (req, res) => {
 };
 
 const borrarLote = async (req, res) => {
+  const usuarioId = req.user && req.user.id;
+  if (!usuarioId) {
+    return res.status(401).json({ mensaje: 'No autenticado. Inicia sesión nuevamente.' });
+  }
   try {
-    const nuevoTotal = await eliminarLote(req.params.idLote, req.params.id, 1);
+    const nuevoTotal = await eliminarLote(req.params.idLote, req.params.id, usuarioId);
     return res.status(200).json({ mensaje: 'Lote eliminado.', stock_almacen: nuevoTotal });
   } catch (error) {
     console.error('Error al eliminar lote:', error);
@@ -311,6 +323,10 @@ const borrarLote = async (req, res) => {
 };
 
 const registrarAjuste = async (req, res) => {
+  const usuarioId = req.user && req.user.id;
+  if (!usuarioId) {
+    return res.status(401).json({ mensaje: 'No autenticado. Inicia sesión nuevamente.' });
+  }
   const { id } = req.params;
   const { cantidad, tipoAjuste, motivo, caducidad } = req.body;
   const cantNum = Number(cantidad);
@@ -327,7 +343,7 @@ const registrarAjuste = async (req, res) => {
   }
 
   try {
-    const productoActualizado = await ajustarStock(id, cantNum, tipoAjuste, String(motivo).trim(), 1, caducidad || null);
+    const productoActualizado = await ajustarStock(id, cantNum, tipoAjuste, String(motivo).trim(), usuarioId, caducidad || null);
     return res.status(200).json({
       mensaje: `Ajuste por '${motivo}' registrado. Almacén: ${productoActualizado.stock_almacen} | Mostrador: ${productoActualizado.stock_mostrador}`,
       producto: productoActualizado
