@@ -3,7 +3,6 @@
 -- ============================================================
 -- Punto de Venta - Esquema NORMALIZADO (3FN) para MySQL 8.0.16+
 --
--- @author Citlaly Morales Viveros (Cliente / Programadora XP)
 --
 -- Cambios principales respecto al esquema anterior:
 --  * Catálogos: roles, categorias, unidades_medida, estados_producto,
