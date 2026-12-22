@@ -239,8 +239,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (esActivo) {
                         activos++;
                         tr.innerHTML = `
-                            <td><strong>${prov.nombre}</strong></td>
-                            <td>${prov.direccion || '<span class="text-muted">N/A</span>'}</td>
+                            <td><strong>${escaparHtml(prov.nombre)}</strong></td>
+                            <td>${prov.direccion ? escaparHtml(prov.direccion) : '<span class="text-muted">N/A</span>'}</td>
                             <td>${renderContactos(prov)}</td>
                             <td><span class="badge badge--success">Activo</span></td>
                             <td class="actions-cell">
@@ -252,8 +252,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else {
                         inactivos++;
                         tr.innerHTML = `
-                            <td style="opacity: 0.6;"><strong>${prov.nombre}</strong></td>
-                            <td style="opacity: 0.6;">${prov.direccion || '<span class="text-muted">N/A</span>'}</td>
+                            <td style="opacity: 0.6;"><strong>${escaparHtml(prov.nombre)}</strong></td>
+                            <td style="opacity: 0.6;">${prov.direccion ? escaparHtml(prov.direccion) : '<span class="text-muted">N/A</span>'}</td>
                             <td style="opacity: 0.6;">${renderContactos(prov)}</td>
                             <td><span class="badge badge--danger">Inactivo</span></td>
                             <td class="actions-cell">

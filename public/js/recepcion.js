@@ -1,6 +1,23 @@
 /**
+ * Escapa caracteres HTML para insertar datos de la API en plantillas innerHTML.
+ *
+ * @function escapeHtml
+ * @param {*} valor - Valor a escapar.
+ * @returns {string} Texto seguro para insertarse como HTML.
+ */
+function escapeHtml(valor) {
+  return String(valor ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
  * @file recepcion.js
  * @description Controlador del cliente para emisión (HU-31) y seguimiento/recepción de pedidos (HU-32).
+ * @author Citlaly Morales Viveros (Cliente / Programadora XP)
  */
 
 const API_PEDIDOS = '/api/receiving/pedidos';
@@ -135,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
         card.className = 'pedido-card';
         // HU-33: Select de cambio de estado (Solo Admins) 
         const selectEstadoHtml = userRole === 'administrador' ? `
-          <select class="form-input select-cambiar-estado" data-folio="${pedido.folio}" style="margin-top: 5px; font-size: 0.75rem; padding: 0.2rem;">
+          <select class="form-input select-cambiar-estado" data-folio="${escapeHtml(pedido.folio)}" style="margin-top: 5px; font-size: 0.75rem; padding: 0.2rem;">
               <option value="">Cambiar estado...</option>
               <option value="pendiente">Pendiente</option>
               <option value="en_transito">En Tránsito</option>
@@ -158,18 +175,18 @@ document.addEventListener('DOMContentLoaded', () => {
         card.innerHTML = `
           <div class="pedido-card__header">
             <div>
-              <div class="pedido-card__folio">${pedido.folio}</div>
-              <div class="text-muted" style="font-size: 0.85rem;">${pedido.proveedorNombre} · ${pedido.items.length} producto(s)</div>
+              <div class="pedido-card__folio">${escapeHtml(pedido.folio)}</div>
+              <div class="text-muted" style="font-size: 0.85rem;">${escapeHtml(pedido.proveedorNombre)} · ${pedido.items.length} producto(s)</div>
             </div>
             <div style="display: flex; flex-direction: column; align-items: flex-end;">
               <!-- Aplicamos nuestras nuevas variables dinámicas -->
               <span class="badge ${badgeColorClass}">
-                ${estadoLegible}
+                ${escapeHtml(estadoLegible)}
               </span>
               ${selectEstadoHtml}
             </div>
           </div>
-          <button class="btn btn--primary btn-abrir-recepcion" data-folio="${pedido.folio}">
+          <button class="btn btn--primary btn-abrir-recepcion" data-folio="${escapeHtml(pedido.folio)}">
             Registrar Recepción
           </button>
         `;
@@ -252,7 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
       pedidoActual.items.forEach((item) => {
         const fila = document.createElement('tr');
         fila.innerHTML = `
-          <td>${item.productoNombre}</td>
+          <td>${escapeHtml(item.productoNombre)}</td>
           <td>${item.cantidadSolicitada}</td>
           <td>
             <input
@@ -358,7 +375,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (resProv.ok && dataProv.proveedores) {
         selectProveedorPedido.innerHTML = '<option value="">Selecciona un proveedor...</option>';
         dataProv.proveedores.forEach((p) => {
-          selectProveedorPedido.innerHTML += `<option value="${p.id}">${p.nombre}</option>`;
+          selectProveedorPedido.innerHTML += `<option value="${p.id}">${escapeHtml(p.nombre)}</option>`;
         });
       }
     } catch (e) {
@@ -386,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (res.ok && Array.isArray(data.productos) && data.productos.length > 0) {
         selectProductoPedido.innerHTML = '<option value="">Selecciona un producto...</option>';
         data.productos.forEach((prod) => {
-          selectProductoPedido.innerHTML += `<option value="${prod.id}" data-nombre="${prod.nombre}">${prod.nombre} (Stock mostrador: ${prod.stock_mostrador})</option>`;
+          selectProductoPedido.innerHTML += `<option value="${prod.id}" data-nombre="${escapeHtml(prod.nombre)}">${escapeHtml(prod.nombre)} (Stock mostrador: ${prod.stock_mostrador})</option>`;
         });
         selectProductoPedido.disabled = false;
       } else if (res.ok) {
@@ -476,7 +493,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const fila = document.createElement('tr');
       fila.innerHTML = `
-        <td>${item.productoNombre}</td>
+        <td>${escapeHtml(item.productoNombre)}</td>
         <td>${item.cantidadSolicitada}</td>
         <td>$${item.costoUnitario.toFixed(2)}</td>
         <td>$${subtotal.toFixed(2)}</td>

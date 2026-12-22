@@ -2,9 +2,26 @@
  * @file order.model.js
  * @description Modelo de persistencia para pedidos a proveedores y recepción de mercancía en MySQL.
  * @author Jetzaly Josmery Tello Campos & Stephanie Elizdeth Hernández Prieto
+ * @author Citlaly Morales Viveros (Cliente / Programadora XP)
  */
 
 const db = require('../config/db.js');
+
+/**
+ * Valida el ID del usuario en sesión que realiza una operación sobre un pedido.
+ *
+ * @function validarUsuarioId
+ * @param {number|string} usuarioId - Identificador recibido desde `req.user.id`.
+ * @returns {number} ID entero positivo.
+ * @throws {Error} Si el ID no es un entero positivo.
+ */
+const validarUsuarioId = (usuarioId) => {
+  const usuarioIdNum = Number(usuarioId);
+  if (!Number.isInteger(usuarioIdNum) || usuarioIdNum <= 0) {
+    throw new Error('Se requiere un usuario válido para registrar la operación.');
+  }
+  return usuarioIdNum;
+};
 
 /**
  * Registra una orden de reabastecimiento en la base de datos en estado inicial 'pendiente' (HU-31).
@@ -15,9 +32,11 @@ const db = require('../config/db.js');
  * @param {number|string} ordenData.proveedorId - Identificador del distribuidor.
  * @param {string} [ordenData.destino='almacen'] - Destino físico de la mercancía.
  * @param {Array<{productoId: number, cantidadSolicitada: number, costoUnitario: number}>} ordenData.items - Lista de artículos solicitados.
+ * @param {number} ordenData.usuarioId - Usuario en sesión que emite el pedido (`req.user.id`).
  * @returns {Promise<Object>} La orden creada con su folio correlativo generado.
  */
-const crearPedido = async ({ proveedorId, destino = 'almacen', items }) => {
+const crearPedido = async ({ proveedorId, destino = 'almacen', items, usuarioId }) => {
+  const creadorId = validarUsuarioId(usuarioId);
   const connection = await db.getConnection();
 
   try {
@@ -29,9 +48,9 @@ const crearPedido = async ({ proveedorId, destino = 'almacen', items }) => {
 
     // 1. Insertar orden de compra (HU-31: estado 'pendiente')
     const [resPedido] = await connection.execute(
-      `INSERT INTO pedidos (folio, proveedor_id, fecha, destino, estado)
-       VALUES (?, ?, ?, ?, 'pendiente')`,
-      [folio, Number(proveedorId), fecha, destino]
+      `INSERT INTO pedidos (folio, proveedor_id, fecha, destino, estado, creado_por_id)
+       VALUES (?, ?, ?, ?, 'pendiente', ?)`,
+      [folio, Number(proveedorId), fecha, destino, creadorId]
     );
 
     const pedidoId = resPedido.insertId;
@@ -162,9 +181,11 @@ const getPedidoByFolio = async (folio) => {
  * @function registrarRecepcionMercancia
  * @param {string} folio - Folio del pedido a recibir.
  * @param {Array<{productoId: number, cantidadRecibida: number}>} itemsRecibidos - Artículos recibidos en almacén.
+ * @param {number} usuarioId - Usuario en sesión que registra la recepción (`req.user.id`).
  * @returns {Promise<Object>} Resultado de la transacción.
  */
-const registrarRecepcionMercancia = async (folio, itemsRecibidos) => {
+const registrarRecepcionMercancia = async (folio, itemsRecibidos, usuarioId) => {
+  const recibidorId = validarUsuarioId(usuarioId);
   const connection = await db.getConnection();
 
   try {
@@ -225,8 +246,8 @@ const registrarRecepcionMercancia = async (folio, itemsRecibidos) => {
     const estadoFinal = todoCompleto ? 'recibido' : 'incompleto';
 
     await connection.execute(
-      'UPDATE pedidos SET estado = ?, fecha_recepcion = NOW() WHERE id = ?',
-      [estadoFinal, pedido.id]
+      'UPDATE pedidos SET estado = ?, fecha_recepcion = NOW(), recibido_por_id = ? WHERE id = ?',
+      [estadoFinal, recibidorId, pedido.id]
     );
 
     await connection.commit();
@@ -249,12 +270,14 @@ const registrarRecepcionMercancia = async (folio, itemsRecibidos) => {
  * @function updateEstadoPedido
  * @param {string} folio - Folio único del pedido a actualizar.
  * @param {string} nuevoEstado - El nuevo estado que se le asignará al pedido.
+ * @param {number} usuarioId - Administrador en sesión que cambia el estado (`req.user.id`).
  * @returns {Promise<boolean>} True si el pedido se actualizó correctamente, false si no se encontró.
  */
-const updateEstadoPedido = async (folio, nuevoEstado) => {
+const updateEstadoPedido = async (folio, nuevoEstado, usuarioId) => {
+  const actorId = validarUsuarioId(usuarioId);
   const [result] = await db.execute(
-    'UPDATE pedidos SET estado = ? WHERE folio = ?',
-    [nuevoEstado, folio]
+    'UPDATE pedidos SET estado = ?, estado_actualizado_por_id = ? WHERE folio = ?',
+    [nuevoEstado, actorId, folio]
   );
 
   return result.affectedRows > 0;

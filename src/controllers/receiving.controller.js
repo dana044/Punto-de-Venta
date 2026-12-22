@@ -2,6 +2,7 @@
  * @file receiving.controller.js
  * @description Controlador para la emisión de órdenes de reabastecimiento (HU-31)
  * y recepción de mercancía en almacén (HU-32).
+ * @author Citlaly Morales Viveros (Cliente / Programadora XP)
  */
 
 const orderModel = require('../models/order.model.js');
@@ -13,6 +14,11 @@ const db = require('../config/db.js');
 const crearPedido = async (req, res) => {
   try {
     const { proveedorId, items, destino } = req.body;
+    const usuarioId = req.user && req.user.id;
+
+    if (!usuarioId) {
+      return res.status(401).json({ mensaje: 'No autenticado. Inicia sesión nuevamente.' });
+    }
 
     if (!proveedorId || !items || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
@@ -23,7 +29,8 @@ const crearPedido = async (req, res) => {
     const nuevoPedido = await orderModel.crearPedido({
       proveedorId,
       destino: destino || 'almacen',
-      items
+      items,
+      usuarioId
     });
 
     return res.status(201).json({
@@ -75,12 +82,17 @@ const confirmarRecepcion = async (req, res) => {
   try {
     const { folio } = req.params;
     const { items } = req.body;
+    const usuarioId = req.user && req.user.id;
+
+    if (!usuarioId) {
+      return res.status(401).json({ mensaje: 'No autenticado. Inicia sesión nuevamente.' });
+    }
 
     if (!items || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ mensaje: 'Debes enviar la lista de mercancía recibida.' });
     }
 
-    const resultado = await orderModel.registrarRecepcionMercancia(folio, items);
+    const resultado = await orderModel.registrarRecepcionMercancia(folio, items, usuarioId);
 
     return res.status(200).json({
       mensaje: `Recepción del pedido ${folio} registrada correctamente.`,
@@ -132,13 +144,18 @@ const actualizarEstadoPedido = async (req, res) => {
   try {
     const { folio } = req.params;
     const { estado } = req.body;
+    const usuarioId = req.user && req.user.id;
+
+    if (!usuarioId) {
+      return res.status(401).json({ mensaje: 'No autenticado. Inicia sesión nuevamente.' });
+    }
 
     // Validación Doomsayer: Evitar estados vacíos
     if (!estado || typeof estado !== 'string') {
       return res.status(400).json({ mensaje: 'El nuevo estado es requerido y debe ser texto válido.' });
     }
 
-    const actualizado = await orderModel.updateEstadoPedido(folio, estado);
+    const actualizado = await orderModel.updateEstadoPedido(folio, estado, usuarioId);
 
     if (!actualizado) {
       return res.status(404).json({ mensaje: `No se encontró el pedido con folio ${folio}.` });
