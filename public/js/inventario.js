@@ -1,20 +1,4 @@
 /**
- * Escapa caracteres HTML para insertar datos de la API en plantillas innerHTML.
- *
- * @function escapeHtml
- * @param {*} valor - Valor a escapar.
- * @returns {string} Texto seguro para insertarse como HTML.
- */
-function escapeHtml(valor) {
-  return String(valor ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-/**
  * @file inventario.js
  * @description Controlador del lado del cliente para la gestion de inventario y proveedores.
  * Administra el control de acceso, sesion por inactividad, despliegue de menu por rol,
@@ -177,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
           label.style.cursor = 'pointer';
           label.innerHTML = `
             <input type="checkbox" name="proveedor" value="${prov.id}">
-            <span style="font-size: 0.85rem;">${escapeHtml(prov.nombre)}</span>
+            <span style="font-size: 0.85rem;">${prov.nombre}</span>
           `;
           proveedoresContainer.appendChild(label);
         });
@@ -219,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof window.cargarAlertas === 'function') window.cargarAlertas();
         if (typeof window.cargarAlertasCaducidad === 'function') window.cargarAlertasCaducidad();
       } else {
-        tablaBody.innerHTML = `<tr><td colspan="9" class="empty-state" style="color: red; text-align:center;">Error: ${escapeHtml(data.mensaje || 'Datos no validos')}</td></tr>`;
+        tablaBody.innerHTML = `<tr><td colspan="9" class="empty-state" style="color: red; text-align:center;">Error: ${data.mensaje || 'Datos no validos'}</td></tr>`;
       }
     } catch (error) {
       tablaBody.innerHTML = `<tr><td colspan="9" class="empty-state" style="color: red; text-align:center;">Error de conexion.</td></tr>`;
@@ -260,8 +244,16 @@ document.addEventListener('DOMContentLoaded', () => {
       .sort((a, b) => new Date(a.proxima_caducidad) - new Date(b.proxima_caducidad));
   }
 
+  /**
+   * Indica si un producto está desactivado. La vista v_productos expone el estado
+   * como texto en `estado` (activo, inactivo o archivado), no como columna `activo`.
+   *
+   * @function esProductoInactivo
+   * @param {Object} p - Producto devuelto por la API.
+   * @returns {boolean} True si el estado del producto es 'inactivo'.
+   */
   function esProductoInactivo(p) {
-    return Number(p.activo) === 0 || p.activo === false;
+    return p.estado === 'inactivo';
   }
 
   function filtrarYOrdenarStockBajo(lista) {
@@ -304,7 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     lista.forEach((p) => {
       const fila = document.createElement('tr');
-      const inactivo = Number(p.activo) === 0 || p.activo === false;
+      const inactivo = esProductoInactivo(p);
       const opacidad = inactivo ? 'opacity: 0.6;' : '';
 
       const badgeHTML = !inactivo
@@ -327,21 +319,21 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>`;
 
       fila.innerHTML = `
-        <td style="${opacidad}"><code>${escapeHtml(p.codigo_barras || 'N/A')}</code></td>
+        <td style="${opacidad}"><code>${p.codigo_barras || 'N/A'}</code></td>
       <td style="${opacidad}">
-        <strong>${escapeHtml(p.nombre)}</strong><br/>
-        <small class="text-muted">${escapeHtml(p.presentacion || '')} ${p.unidad_medida ? `(${escapeHtml(p.unidad_medida)})` : ''}</small>
+        <strong>${p.nombre}</strong><br/>
+        <small class="text-muted">${p.presentacion || ''} ${p.unidad_medida ? `(${p.unidad_medida})` : ''}</small>
       </td>
       <td style="${opacidad}">${badgeHTML}</td>
       <td style="${opacidad}">$${Number(p.precio).toFixed(2)}</td>
       <td style="${opacidad}">
-         <small>${escapeHtml(p.area || 'N/A')} - ${escapeHtml(p.pasillo || 'N/A')} - ${escapeHtml(p.seccion || 'N/A')}</small>
+         <small>${p.area || 'N/A'} - ${p.pasillo || 'N/A'} - ${p.seccion || 'N/A'}</small>
       </td>
       <td style="${opacidad}"><strong>${p.stock_almacen !== undefined ? p.stock_almacen : 0}</strong></td>
       <td style="${opacidad}">${p.stock_mostrador !== undefined ? p.stock_mostrador : 0}</td>
       <td style="${opacidad}">${badgeCaducidad}</td>
       <td style="${opacidad}">
-        <small class="text-muted">${escapeHtml(p.proveedores_nombres || 'Sin proveedor')}</small>
+        <small class="text-muted">${p.proveedores_nombres || 'Sin proveedor'}</small>
       </td>
       <td class="actions-cell" style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-start; min-width: 280px;">
         <button class="btn-icon-edit btn-stock" data-id="${p.id}" title="Gestionar Stock (lotes, mover y ajustar)" style="background-color: #DBEAFE; color: #1E3A8A;">Stock</button>
@@ -659,7 +651,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <tr>
                 <td><span class="badge" style="background:#E5E7EB; color:#374151;">L-${lote.id}</span></td>
                 <td><strong>${lote.cantidad}</strong></td>
-                <td>${calcularBadgeCaducidad(lote.fecha_caducidad)} <br><small class="text-muted">${escapeHtml(textoCaducidad)}</small></td>
+                <td>${calcularBadgeCaducidad(lote.fecha_caducidad)} <br><small class="text-muted">${textoCaducidad}</small></td>
                 <td>${fechaRegistro}</td>
                 <td>
                   <button class="btn-eliminar-lote" data-id="${lote.id}" style="background-color: #FEE2E2; color: #991B1B; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">Eliminar</button>

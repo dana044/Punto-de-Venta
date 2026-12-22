@@ -187,7 +187,14 @@ CREATE TABLE
       'cancelado'
     ) NOT NULL DEFAULT 'pendiente',
     fecha_recepcion DATETIME NULL,
-    FOREIGN KEY (proveedor_id) REFERENCES proveedores (id)
+    -- Auditoría de quién realizó cada acción (HU-50)
+    creado_por_id INT NULL,
+    recibido_por_id INT NULL,
+    estado_actualizado_por_id INT NULL,
+    FOREIGN KEY (proveedor_id) REFERENCES proveedores (id),
+    FOREIGN KEY (creado_por_id) REFERENCES usuarios (id) ON DELETE SET NULL,
+    FOREIGN KEY (recibido_por_id) REFERENCES usuarios (id) ON DELETE SET NULL,
+    FOREIGN KEY (estado_actualizado_por_id) REFERENCES usuarios (id) ON DELETE SET NULL
   );
 
 CREATE TABLE

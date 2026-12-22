@@ -120,7 +120,7 @@ const getProductosPorProveedor = async (req, res) => {
       SELECT p.id, p.nombre, p.codigo_barras, p.precio, p.stock_mostrador
       FROM productos p
       INNER JOIN producto_proveedor pp ON p.id = pp.producto_id
-      WHERE pp.proveedor_id = ? AND p.activo = 1
+      WHERE pp.proveedor_id = ? AND p.estado_id = 1
       ORDER BY p.nombre ASC;
     `;
     const [productos] = await db.execute(query, [proveedorId]);
