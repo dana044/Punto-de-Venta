@@ -19,7 +19,7 @@ const getAlertas = async () => {
       COALESCE(SUM(l.cantidad), 0) AS stock_almacen
     FROM productos p
     LEFT JOIN lotes_producto l ON p.id = l.producto_id
-    WHERE p.activo = 1
+    WHERE p.estado_id = 1
     GROUP BY p.id, p.nombre, p.stock_mostrador
     HAVING stock_almacen <= ? OR p.stock_mostrador <= ?
     ORDER BY p.nombre ASC
@@ -75,7 +75,7 @@ const getAlertasCaducidad = async () => {
       MIN(l.fecha_caducidad) AS fecha_caducidad
     FROM productos p
     JOIN lotes_producto l ON l.producto_id = p.id
-    WHERE p.activo = 1
+    WHERE p.estado_id = 1
       AND l.cantidad > 0
       AND l.fecha_caducidad IS NOT NULL
       AND l.fecha_caducidad <= DATE_ADD(CURDATE(), INTERVAL ? DAY)
